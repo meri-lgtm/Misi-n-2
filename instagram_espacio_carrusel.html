@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESA · Carrusel Instagram · Exploración Espacial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@300;400;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: #080810;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 2rem 1rem 3rem;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* ── PHONE FRAME ── */
+.phone-frame {
+  width: 390px;
+  background: #0a0a0f;
+  border-radius: 44px;
+  box-shadow:
+    0 0 0 10px #14141e,
+    0 0 0 12px #22223a,
+    0 80px 160px rgba(0,0,0,0.95),
+    0 0 60px rgba(60,100,255,0.05);
+  overflow: hidden;
+  position: relative;
+}
+
+/* ── STATUS BAR ── */
+.status-bar {
+  background: #0a0a0f;
+  padding: 14px 24px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+}
+.status-icons { display:flex; gap:6px; align-items:center; }
+
+/* ── IG HEADER ── */
+.ig-header {
+  background: #0a0a0f;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 0.5px solid #1e1e28;
+}
+.avatar-ring {
+  width:36px; height:36px; border-radius:50%;
+  background: linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);
+  padding:2px; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.avatar-inner {
+  width:100%; height:100%; border-radius:50%;
+  background:#0a0a1a; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+}
+.ig-handle { flex:1; }
+.ig-handle .name { font-size:13px; font-weight:600; color:#fff; }
+.ig-handle .loc  { font-size:11px; color:#666; }
+.dots-btn { color:#fff; font-size:20px; cursor:pointer; letter-spacing:1px; }
+
+/* ── SLIDE CONTAINER ── */
+.slide-container {
+  position:relative; width:390px; height:390px; overflow:hidden; cursor:grab;
+  user-select:none;
+}
+.slide-container:active { cursor:grabbing; }
+.slides-track {
+  display:flex;
+  width:calc(390px * 9);
+  transition: transform 0.38s cubic-bezier(0.25,0.46,0.45,0.94);
+}
+.slide {
+  width:390px; height:390px;
+  position:relative; overflow:hidden; flex-shrink:0;
+}
+
+/* shared overlays */
+.grid-ov {
+  position:absolute; inset:0; z-index:2; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(50,120,255,0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(50,120,255,0.055) 1px, transparent 1px);
+  background-size:32px 32px;
+}
+.noise-ov {
+  position:absolute; inset:0; z-index:3; pointer-events:none; opacity:.18;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");
+}
+.scanline-ov {
+  position:absolute; left:0; right:0; height:1px;
+  background:rgba(100,200,255,.07); z-index:4; pointer-events:none;
+  animation: scan 10s linear infinite;
+}
+@keyframes scan { 0%{top:-2px} 100%{top:392px} }
+
+/* corner marks */
+.cm { position:absolute; width:18px; height:18px; z-index:10; }
+.cm-tl { top:12px; left:12px; border-top:1.5px solid rgba(100,180,255,.45); border-left:1.5px solid rgba(100,180,255,.45); }
+.cm-tr { top:12px; right:12px; border-top:1.5px solid rgba(100,180,255,.45); border-right:1.5px solid rgba(100,180,255,.45); }
+.cm-bl { bottom:12px; left:12px; border-bottom:1.5px solid rgba(100,180,255,.45); border-left:1.5px solid rgba(100,180,255,.45); }
+.cm-br { bottom:12px; right:12px; border-bottom:1.5px solid rgba(100,180,255,.45); border-right:1.5px solid rgba(100,180,255,.45); }
+
+/* slide content layer */
+.sc {
+  position:absolute; inset:0; z-index:12;
+  display:flex; flex-direction:column; padding:26px 24px;
+}
+
+/* nav arrows */
+.nav-arrow {
+  position:absolute; top:50%; transform:translateY(-50%);
+  width:32px; height:32px; border-radius:50%;
+  background:rgba(0,0,0,.55); border:.5px solid rgba(255,255,255,.2);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; z-index:30; color:#fff; font-size:16px;
+  transition:background .2s; line-height:1;
+}
+.nav-arrow:hover { background:rgba(0,0,0,.85); }
+.nav-prev { left:10px; }
+.nav-next { right:10px; }
+
+/* counter */
+.slide-ctr {
+  position:absolute; top:14px; right:14px; z-index:30;
+  background:rgba(0,0,0,.6); border:.5px solid rgba(255,255,255,.18);
+  border-radius:20px; padding:3px 10px;
+  font-size:11px; color:rgba(255,255,255,.9); font-weight:500;
+  font-family:'Barlow Condensed',sans-serif; letter-spacing:1px;
+}
+
+/* dot bar */
+.dot-bar {
+  position:absolute; bottom:10px; left:50%; transform:translateX(-50%);
+  display:flex; gap:4px; z-index:30;
+}
+.dot {
+  width:5px; height:5px; border-radius:50%;
+  background:rgba(255,255,255,.28); transition:all .3s;
+}
+.dot.active { background:#fff; width:16px; border-radius:3px; }
+
+/* ── TYPOGRAPHY ── */
+.lbl {
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:9px; font-weight:600; letter-spacing:3px;
+  text-transform:uppercase; color:rgba(100,180,255,.65);
+}
+.big {
+  font-family:'Bebas Neue',cursive;
+  font-size:46px; line-height:.93; color:#fff; letter-spacing:1px;
+}
+.sub {
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:12px; font-weight:300; letter-spacing:1.5px;
+  color:rgba(200,220,255,.65); text-transform:uppercase; margin-top:5px;
+}
+.body {
+  font-family:'Barlow',sans-serif;
+  font-size:11px; font-weight:400; line-height:1.65;
+  color:rgba(180,210,255,.72);
+}
+.accent { width:34px; height:1.5px; margin:9px 0; }
+.tag {
+  display:inline-flex; align-items:center;
+  background:rgba(40,100,200,.2); border:.5px solid rgba(100,160,255,.28);
+  border-radius:3px; padding:2px 8px;
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:9px; letter-spacing:2px; font-weight:600;
+  text-transform:uppercase; color:rgba(150,200,255,.88);
+}
+.stat-row { display:flex; gap:14px; margin-top:10px; }
+.stat-v {
+  font-family:'Bebas Neue',cursive;
+  font-size:26px; color:#fff; line-height:1;
+}
+.stat-l {
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:9px; letter-spacing:1.5px; color:rgba(100,180,255,.55); text-transform:uppercase;
+}
+.bar-row { display:flex; align-items:center; gap:7px; margin:4px 0; }
+.bar-lbl { font-family:'Barlow Condensed',sans-serif; font-size:10px; color:rgba(180,210,255,.65); width:72px; text-align:right; }
+.bar-track { flex:1; height:3px; background:rgba(40,80,160,.3); border-radius:2px; }
+.bar-fill  { height:3px; border-radius:2px; }
+.bar-val   { font-family:'Barlow Condensed',sans-serif; font-size:10px; color:rgba(100,180,255,.75); width:28px; }
+.footer-row { margin-top:auto; display:flex; justify-content:space-between; align-items:flex-end; }
+.badge-row { display:flex; gap:7px; align-items:center; }
+.badge-dot { width:5px; height:5px; border-radius:50%; background:#4499ff; }
+.badge-txt { font-family:'Barlow Condensed',sans-serif; font-size:9px; letter-spacing:2px; color:rgba(100,180,255,.45); text-transform:uppercase; }
+.arr-row { display:flex; align-items:center; gap:5px; font-family:'Barlow Condensed',sans-serif; font-size:9px; letter-spacing:2px; color:rgba(100,180,255,.4); }
+.arr-line { width:22px; height:.5px; background:rgba(100,180,255,.35); }
+.num-bg {
+  position:absolute; right:16px; bottom:12px; z-index:6;
+  font-family:'Bebas Neue',cursive; font-size:88px;
+  color:rgba(40,100,200,.09); line-height:1; pointer-events:none;
+}
+.hdivider { height:.5px; background:rgba(100,160,255,.14); margin:8px 0; }
+.alert-dot { width:6px; height:6px; border-radius:50%; background:#ff4444; animation:pulse 1.5s infinite; flex-shrink:0; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.4)} }
+.status-line { display:flex; align-items:center; gap:8px; margin:4px 0; }
+.s-dot { width:4px; height:4px; border-radius:50%; flex-shrink:0; }
+.tl-item { display:flex; gap:9px; align-items:flex-start; margin:5px 0; }
+.tl-dot { width:8px; height:8px; border-radius:50%; border:1.5px solid rgba(100,180,255,.55); flex-shrink:0; margin-top:3px; }
+.tl-dot.on { background:#4499ff; border-color:#4499ff; }
+.tl-vl { width:.5px; background:rgba(100,180,255,.18); height:14px; margin-left:3.5px; }
+
+/* ── IG ACTIONS ── */
+.ig-actions {
+  padding:10px 16px 4px;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.ig-actions-l { display:flex; gap:14px; }
+.ig-icon { width:24px; height:24px; cursor:pointer; }
+.ig-likes { padding:0 16px 4px; font-size:13px; font-weight:600; color:#fff; }
+.ig-caption { padding:0 16px 4px; font-size:12px; color:#d8d8d8; line-height:1.5; }
+.ig-caption .handle { font-weight:700; margin-right:5px; }
+.ig-caption .ht { color:#4a9eff; font-size:11px; }
+.ig-comments { padding:0 16px 4px; font-size:12px; color:#666; cursor:pointer; }
+.ig-time { padding:0 16px 10px; font-size:10px; color:#444; text-transform:uppercase; letter-spacing:.5px; }
+.ig-comment-bar {
+  padding:8px 16px; border-top:.5px solid #1e1e28;
+  display:flex; align-items:center; gap:10px;
+}
+.c-avatar { width:28px; height:28px; border-radius:50%; background:#1e1e2e; display:flex; align-items:center; justify-content:center; }
+.c-input { flex:1; font-size:12px; color:#555; }
+.c-post { font-size:12px; color:#4a9eff; font-weight:600; }
+.ig-bottom-nav {
+  background:#0a0a0f; padding:10px 32px 22px;
+  display:flex; justify-content:space-between; align-items:center;
+  border-top:.5px solid #1e1e28;
+}
+.bn-icon { width:24px; height:24px; opacity:.6; cursor:pointer; }
+.bn-icon.on { opacity:1; }
+
+/* ── PREVIEW STRIP ── */
+.preview-section { width:390px; margin-top:1.4rem; }
+.preview-lbl { font-family:'Barlow Condensed',sans-serif; font-size:10px; letter-spacing:2.5px; color:rgba(100,160,255,.5); text-transform:uppercase; margin-bottom:8px; }
+.preview-strip { display:flex; gap:4px; overflow-x:auto; scrollbar-width:none; padding-bottom:4px; }
+.preview-strip::-webkit-scrollbar { display:none; }
+.prev-thumb {
+  width:82px; height:82px; border-radius:5px; flex-shrink:0;
+  cursor:pointer; position:relative; overflow:hidden;
+  transition:transform .2s;
+}
+.prev-thumb:hover { transform:scale(1.06); }
+.prev-thumb.act { box-shadow:0 0 0 2px #4499ff; }
+.prev-thumb svg { width:100%; height:100%; position:absolute; inset:0; }
+.prev-lbl {
+  position:absolute; bottom:0; left:0; right:0;
+  padding:2px 4px;
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:7px; line-height:1.3; color:rgba(200,220,255,.8);
+  background:rgba(0,0,0,.65);
+}
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <span>9:41</span>
+    <div class="status-icons">
+      <svg width="15" height="12" viewBox="0 0 15 12" fill="none"><rect x="0" y="3" width="3" height="9" rx="1" fill="white" opacity=".4"/><rect x="4" y="2" width="3" height="10" rx="1" fill="white" opacity=".6"/><rect x="8" y="0" width="3" height="12" rx="1" fill="white" opacity=".8"/><rect x="12" y="0" width="3" height="12" rx="1" fill="white"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M8 3C5.6 3 3.4 4 1.8 5.7L0 3.8C2.1 1.5 5 0 8 0s5.9 1.5 8 3.8L14.2 5.7C12.6 4 10.4 3 8 3z" fill="white" opacity=".5"/><path d="M8 6c-1.5 0-2.8.6-3.8 1.5L2.4 5.6C3.8 4.3 5.8 3.5 8 3.5s4.2.8 5.6 2.1L11.8 7.5C10.8 6.6 9.5 6 8 6z" fill="white" opacity=".75"/><path d="M8 9c-.8 0-1.5.3-2 .8L8 12l2-2.2C9.5 9.3 8.8 9 8 9z" fill="white"/></svg>
+      <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x="0" y="1" width="20" height="10" rx="2.5" stroke="white" stroke-width="1.2" opacity=".7"/><rect x="1.5" y="2.5" width="15" height="7" rx="1.5" fill="white"/><path d="M21.5 4v4a2 2 0 000-4z" fill="white" opacity=".5"/></svg>
+    </div>
+  </div>
+
+  <!-- IG HEADER -->
+  <div class="ig-header">
+    <div class="avatar-ring">
+      <div class="avatar-inner">
+        <svg viewBox="0 0 36 36" width="36" height="36">
+          <rect width="36" height="36" fill="#05081a"/>
+          <circle cx="18" cy="18" r="13" fill="none" stroke="rgba(100,160,255,.3)" stroke-width=".6"/>
+          <circle cx="18" cy="18" r="7" fill="none" stroke="rgba(100,160,255,.2)" stroke-width=".5"/>
+          <circle cx="18" cy="18" r="3" fill="rgba(100,160,255,.6)"/>
+          <path d="M5 18 Q18 8 31 18" fill="none" stroke="rgba(100,200,255,.3)" stroke-width=".5"/>
+          <path d="M5 18 Q18 28 31 18" fill="none" stroke="rgba(100,200,255,.2)" stroke-width=".4"/>
+          <circle cx="18" cy="5" r="1.5" fill="rgba(100,200,255,.7)"/>
+          <circle cx="31" cy="18" r="1.5" fill="rgba(100,200,255,.5)"/>
+        </svg>
+      </div>
+    </div>
+    <div class="ig-handle">
+      <div class="name">esa.space.official</div>
+      <div class="loc">European Space Agency · ESA</div>
+    </div>
+    <div class="dots-btn">···</div>
+  </div>
+
+  <!-- SLIDE CONTAINER -->
+  <div class="slide-container" id="sc">
+    <div class="slides-track" id="track">
+
+      <!-- ═══════════════════════════════════════════
+           SLIDE 1 — PORTADA: Los ojos europeos
+      ════════════════════════════════════════════ -->
+      <div class="slide" style="background:#000212">
+        <div class="grid-ov"></div><div class="noise-ov"></div><div class="scanline-ov"></div>
+        <div class="cm cm-tl"></div><div class="cm cm-tr"></div><div class="cm cm-bl"></div><div class="cm cm-br"></div>
+
+        <!-- SPACE ART: Earth + stars + orbital path + satellite -->
+        <svg style="position:absolute;inset:0;z-index:1;width:100%;height:100%" viewBox="0 0 390 390" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="earth1" cx="50%" cy="45%" r="50%">
+              <stop offset="0%" stop-color="#1a5aaa"/>
+              <stop offset="30%" stop-color="#0e3a7a"/>
+              <stop offset="65%" stop-color="#071d4a"/>
+              <stop offset="100%" stop-color="#020c28"/>
+            </radialGradient>
+            <radialGradient id="atmo1" cx="50%" cy="50%" r="50%">
+              <stop offset="70%" stop-color="transparent"/>
+              <stop offset="100%" stop-color="rgba(80,160,255,0.18)"/>
+            </radialGradient>
+            <radialGradient id="bg1" cx="35%" cy="60%" r="70%">
+              <stop offset="0%" stop-color="#001040"/>
+              <stop offset="100%" stop-color="#000008"/>
+            </radialGradient>
+            <clipPath id="earthclip1">
+              <circle cx="290" cy="270" r="145"/>
+            </clipPath>
+          </defs>
+
+          <!-- deep space bg -->
+          <rect width="390" height="390" fill="url(#bg1)"/>
+
+          <!-- stars -->
+          <circle cx="18"  cy="22"  r="1"   fill="white" opacity=".9"/>
+          <circle cx="55"  cy="8"   r=".7"  fill="white" opacity=".7"/>
+          <circle cx="90"  cy="35"  r="1.2" fill="white" opacity=".8"/>
+          <circle cx="130" cy="12"  r=".6"  fill="white" opacity=".6"/>
+          <circle cx="165" cy="28"  r="1"   fill="white" opacity=".75"/>
+          <circle cx="200" cy="8"   r=".8"  fill="white" opacity=".9"/>
+          <circle cx="240" cy="18"  r=".6"  fill="white" opacity=".55"/>
+          <circle cx="340" cy="10"  r="1"   fill="white" opacity=".8"/>
+          <circle cx="370" cy="30"  r=".7"  fill="white" opacity=".6"/>
+          <circle cx="15"  cy="80"  r=".6"  fill="white" opacity=".5"/>
+          <circle cx="42"  cy="120" r=".8"  fill="white" opacity=".6"/>
+          <circle cx="80"  cy="100" r=".5"  fill="white" opacity=".4"/>
+          <circle cx="10"  cy="160" r=".7"  fill="white" opacity=".55"/>
+          <circle cx="35"  cy="200" r=".5"  fill="white" opacity=".4"/>
+          <circle cx="60"  cy="170" r=".6"  fill="white" opacity=".5"/>
+          <circle cx="110" cy="145" r="1"   fill="white" opacity=".65"/>
+          <circle cx="360" cy="80"  r=".6"  fill="white" opacity=".5"/>
+          <circle cx="380" cy="110" r="1"   fill="white" opacity=".7"/>
+          <circle cx="380" cy="55"  r=".5"  fill="white" opacity=".45"/>
+
+          <!-- Earth sphere -->
+          <circle cx="290" cy="270" r="145" fill="url(#earth1)"/>
+
+          <!-- continents (stylized shapes) -->
+          <g clip-path="url(#earthclip1)" opacity=".7">
+            <!-- Europe/Africa blob -->
+            <ellipse cx="275" cy="195" rx="18" ry="28" fill="#2a7a3a" opacity=".6"/>
+            <ellipse cx="270" cy="230" rx="14" ry="22" fill="#2a6a30" opacity=".55"/>
+            <!-- Americas blob -->
+            <ellipse cx="225" cy="220" rx="16" ry="30" fill="#1e6e2e" opacity=".5"/>
+            <!-- ice cap -->
+            <ellipse cx="290" cy="130" rx="40" ry="12" fill="rgba(220,240,255,.3)"/>
+            <!-- cloud streaks -->
+            <ellipse cx="250" cy="180" rx="30" ry="6" fill="rgba(220,235,255,.12)" transform="rotate(-25,250,180)"/>
+            <ellipse cx="310" cy="250" rx="25" ry="5" fill="rgba(220,235,255,.10)" transform="rotate(15,310,250)"/>
+            <ellipse cx="240" cy="260" rx="20" ry="4" fill="rgba(220,235,255,.08)" transform="rotate(-10,240,260)"/>
+          </g>
+
+          <!-- atmosphere glow -->
+          <circle cx="290" cy="270" r="152" fill="url(#atmo1)"/>
+          <circle cx="290" cy="270" r="145" fill="none" stroke="rgba(100,180,255,.15)" stroke-width="1"/>
+
+          <!-- orbital ring around earth (tilted) -->
+          <ellipse cx="290" cy="270" rx="175" ry="40" fill="none" stroke="rgba(100,200,255,.12)" stroke-width=".8" transform="rotate(-20,290,270)"/>
+
+          <!-- satellite on orbital ring -->
+          <g transform="translate(130,218) rotate(-20)">
+            <!-- satellite body -->
+            <rect x="-7" y="-4" width="14" height="8" rx="1.5" fill="rgba(180,200,240,.8)" stroke="rgba(100,180,255,.5)" stroke-width=".5"/>
+            <!-- solar panels -->
+            <rect x="-22" y="-2" width="13" height="4" rx=".5" fill="rgba(40,80,200,.7)" stroke="rgba(100,160,255,.3)" stroke-width=".3"/>
+            <rect x="9"  y="-2" width="13" height="4" rx=".5" fill="rgba(40,80,200,.7)" stroke="rgba(100,160,255,.3)" stroke-width=".3"/>
+            <!-- panel grid lines -->
+            <line x1="-16" y1="-2" x2="-16" y2="2" stroke="rgba(100,160,255,.4)" stroke-width=".3"/>
+            <line x1="-13" y1="-2" x2="-13" y2="2" stroke="rgba(100,160,255,.4)" stroke-width=".3"/>
+            <line x1="13"  y1="-2" x2="13"  y2="2" stroke="rgba(100,160,255,.4)" stroke-width=".3"/>
+            <line x1="16"  y1="-2" x2="16"  y2="2" stroke="rgba(100,160,255,.4)" stroke-width=".3"/>
+            <!-- signal dot -->
+            <circle cx="0" cy="0" r="1.5" fill="rgba(100,220,255,.9)"/>
+          </g>
+
+          <!-- signal beam from satellite to earth -->
+          <line x1="130" y1="218" x2="260" y2="255" stroke="rgba(100,220,255,.25)" stroke-width=".7" stroke-dasharray="4 3"/>
+
+          <!-- HUD reticle -->
+          <circle cx="130" cy="218" r="14" fill="none" stroke="rgba(100,200,255,.3)" stroke-width=".5"/>
+          <line x1="120" y1="218" x2="116" y2="218" stroke="rgba(100,200,255,.35)" stroke-width=".6"/>
+          <line x1="144" y1="218" x2="140" y2="218" stroke="rgba(100,200,255,.35)" stroke-width=".6"/>
+          <line x1="130" y1="208" x2="130" y2="204" stroke="rgba(100,200,255,.35)" stroke-width=".6"/>
+          <line x1="130" y1="232" x2="130" y2="228" stroke="rgba(100,200,255,.35)" stroke-width=".6"/>
+        </svg>
+
+        <div class="sc" style="justify-content:flex-end">
+          <div style="margin-bottom:auto;padding-top:4px"><span class="lbl">ESA · Observación Terrestre · 2024</span></div>
+          <div>
+            <div class="accent" style="background:linear-gradient(90deg,#4499ff,transparent)"></div>
+            <div class="big" style="font-size:44px;text-shadow:0 0 40px rgba(60,140,255,.35)">LOS OJOS<br>EUROPEOS<br><span style="color:#4499ff">DESDE EL</span><br>ESPACIO</div>
+            <div class="sub">Vigilancia orbital · Ciencia · Innovación</div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px">
+              <span class="tag">Copernicus</span>
+              <span class="tag">Sentinel</span>
+              <span class="tag">ESA 2024</span>
+            </div>
+          </div>
+          <div class="footer-row" style="margin-top:12px">
+            <div class="badge-row"><div class="badge-dot"></div><span class="badge-txt">Misión activa · 6 satélites</span></div>
+            <div class="arr-row"><span>Desliza</span><div class="arr-line"></div><span>›</span></div>
+          </div>
+        </div>
+        <div class="num-bg">01</div>
+      </div>
+
+
+      <!-- ═══════════════════════════════════════════
+           SLIDE 2 — Cambio climático
+      ════════════════════════════════════════════ -->
+      <div class="slide" style="background:#010a18">
+        <div class="grid-ov"></div><div class="noise-ov"></div>
+        <div class="cm cm-tl"></div><div class="cm cm-tr"></div><div class="cm cm-bl"></div><div class="cm cm-br"></div>
+
+        <svg style="position:absolute;inset:0;z-index:1;width:100%;height:100%" viewBox="0 0 390 390">
+          <defs>
+            <radialGradient id="hm2" cx="70%" cy="40%" r="55%">
+              <stop offset="0%" stop-color="rgba(255,80,20,.25)"/>
+              <stop offset="50%" stop-color="rgba(200,100,0,.1)"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+            <radialGradient id="pole2" cx="50%" cy="0%" r="60%">
+              <stop offset="0%" stop-color="rgba(160,200,255,.15)"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+          </defs>
+          <rect width="390" height="390" fill="none"/>
+
+          <!-- background glow zones (heat map) -->
+          <rect width="390" height="390" fill="url(#hm2)"/>
+          <rect width="390" height="390" fill="url(#pole2)"/>
+
+          <!-- stars top -->
+          <circle cx="30"  cy="15"  r=".7" fill="white" opacity=".6"/>
+          <circle cx="90"  cy="25"  r=".5" fill="white" opacity=".5"/>
+          <circle cx="180" cy="10"  r=".8" fill="white" opacity=".7"/>
+          <circle cx="270" cy="20"  r=".5" fill="white" opacity=".5"/>
+          <circle cx="370" cy="12"  r=".7" fill="white" opacity=".6"/>
+
+          <!-- Iceberg / glacier -->
+          <g opacity=".55">
+            <polygon points="30,340 60,290 80,310 50,340" fill="rgba(180,220,255,.6)" stroke="rgba(200,230,255,.3)" stroke-width=".5"/>
+            <polygon points="55,340 90,280 115,305 85,340" fill="rgba(160,210,255,.5)" stroke="rgba(200,230,255,.2)" stroke-width=".5"/>
+            <polygon points="110,340 135,295 150,320 125,340" fill="rgba(140,200,255,.45)" stroke="rgba(200,230,255,.2)" stroke-width=".5"/>
+            <!-- water -->
+            <rect x="0" y="336" width="180" height="6" rx="2" fill="rgba(20,80,180,.35)"/>
+          </g>
+
+          <!-- thermometer icon -->
+          <g transform="translate(310,50)">
+            <rect x="-5" y="-30" width="10" height="50" rx="5" fill="rgba(20,40,100,.7)" stroke="rgba(100,160,255,.3)" stroke-width=".6"/>
+            <rect x="-3" y="-28" width="6" height="35" rx="3" fill="rgba(10,20,60,.5)"/>
+            <!-- mercury fill — red/high -->
+            <rect x="-3" y="4" width="6" height="3" rx="1.5" fill="rgba(255,60,30,.8)"/>
+            <rect x="-2" y="-10" width="4" height="14" rx="1" fill="rgba(255,100,50,.7)"/>
+            <circle cx="0" cy="24" r="9" fill="rgba(255,60,30,.8)" stroke="rgba(20,40,100,.7)" stroke-width=".8"/>
+            <circle cx="0" cy="24" r="6" fill="rgba(255,90,50,.9)"/>
+            <!-- tick marks -->
+            <line x1="6"  y1="0"   x2="9"  y2="0"   stroke="rgba(100,160,255,.4)" stroke-width=".5"/>
+            <line x1="6"  y1="-8"  x2="9"  y2="-8"  stroke="rgba(100,160,255,.4)" stroke-width=".5"/>
+            <line x1="6"  y1="-16" x2="9"  y2="-16" stroke="rgba(100,160,255,.4)" stroke-width=".5"/>
+            <line x1="6"  y1="-24" x2="9"  y2="-24" stroke="rgba(100,160,255,.4)" stroke-width=".5"/>
+          </g>
+
+          <!-- temperature graph -->
+          <g transform="translate(30,190)">
+            <rect width="200" height="100" rx="3" fill="rgba(10,20,60,.5)" stroke="rgba(100,160,255,.12)" stroke-width=".5"/>
+            <!-- axes -->
+            <line x1="20" y1="10" x2="20" y2="90" stroke="rgba(100,160,255,.25)" stroke-width=".5"/>
+            <line x1="20" y1="90" x2="195" y2="90" stroke="rgba(100,160,255,.25)" stroke-width=".5"/>
+            <!-- historic baseline -->
+            <polyline points="22,70 50,68 80,66 110,62 140,58 170,52 195,46"
+              fill="none" stroke="rgba(100,160,255,.35)" stroke-width="1" stroke-dasharray="4 2"/>
+            <!-- anomaly line (warmer) -->
+            <polyline points="22,70 50,66 80,61 110,54 140,45 170,35 195,28"
+              fill="none" stroke="rgba(255,100,40,.7)" stroke-width="1.5"/>
+            <!-- shaded area between -->
+            <polygon points="22,70 50,66 80,61 110,54 140,45 170,35 195,28 195,46 170,52 140,58 110,62 80,66 50,68 22,70"
+              fill="rgba(255,80,30,.1)"/>
+            <!-- label -->
+            <text x="25" y="20" font-family="'Bebas Neue'" font-size="9" fill="rgba(255,100,40,.7)" letter-spacing="1">+1.5°C ANOMALÍA</text>
+          </g>
+
+          <!-- CO2 molecule (stylized) -->
+          <g transform="translate(280,280)" opacity=".5">
+            <circle cx="-22" cy="0" r="11" fill="rgba(200,80,30,.4)" stroke="rgba(255,120,60,.4)" stroke-width=".8"/>
+            <text x="-22" y="4" text-anchor="middle" font-family="'Barlow Condensed'" font-size="10" fill="rgba(255,200,180,.8)" letter-spacing="0">O</text>
+            <circle cx="0" cy="0" r="14" fill="rgba(80,80,200,.4)" stroke="rgba(120,120,255,.4)" stroke-width=".8"/>
+            <text x="0" y="4" text-anchor="middle" font-family="'Barlow Condensed'" font-size="11" fill="rgba(200,200,255,.9)">C</text>
+            <circle cx="22" cy="0" r="11" fill="rgba(200,80,30,.4)" stroke="rgba(255,120,60,.4)" stroke-width=".8"/>
+            <text x="22" y="4" text-anchor="middle" font-family="'Barlow Condensed'" font-size="10" fill="rgba(255,200,180,.8)">O</text>
+            <line x1="-11" y1="0" x2="-22" y2="0" stroke="rgba(255,200,100,.4)" stroke-width="1.5"/>
+            <line x1="11"  y1="0" x2="22"  y2="0" stroke="rgba(255,200,100,.4)" stroke-width="1.5"/>
+          </g>
+        </svg>
+
+        <div class="sc">
+          <div>
+            <span class="lbl">02 · Cambio Climático</span>
+            <div class="accent" style="margin-top:8px;background:linear-gradient(90deg,#ff5533,transparent)"></div>
+            <div class="big" style="font-size:40px">NUESTRO<br>PLANETA<br>CAMBIA</div>
+            <div class="sub">Datos en tiempo real desde la órbita</div>
+          </div>
+          <div style="margin-top:auto">
+            <div class="body" style="margin-bottom:8px">Los satélites europeos registran variaciones de temperatura, retroceso glaciar y cambios en la vegetación con precisión sin precedentes.</div>
+            <div class="stat-row">
+              <div><div class="stat-v" style="color:#ff5533">−9%</div><div class="stat-l">Hielo Ártico</div></div>
+              <div><div class="stat-v">30 TB</div><div class="stat-l">Datos/día</div></div>
+              <div><div class="stat-v" style="color:#44ff88">100%</div><div class="stat-l">Cobertura</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="num-bg">02</div>
+      </div>
+
+
+      <!-- ═══════════════════════════════════════════
+           SLIDE 3 — Copernicus
+      ════════════════════════════════════════════ -->
+      <div class="slide" style="background:#00060d">
+        <div class="grid-ov"></div><div class="noise-ov"></div>
+        <div class="cm cm-tl"></div><div class="cm cm-tr"></div><div class="cm cm-bl"></div><div class="cm cm-br"></div>
+
+        <svg style="position:absolute;inset:0;z-index:1;width:100%;height:100%" viewBox="0 0 390 390">
+          <defs>
+            <radialGradient id="glbg3" cx="50%" cy="55%" r="55%">
+              <stop offset="0%" stop-color="rgba(20,60,160,.2)"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+          </defs>
+          <rect width="390" height="390" fill="url(#glbg3)"/>
+
+          <!-- stars -->
+          <circle cx="20"  cy="18" r=".8" fill="white" opacity=".7"/>
+          <circle cx="60"  cy="30" r=".5" fill="white" opacity=".55"/>
+          <circle cx="160" cy="15" r=".7" fill="white" opacity=".65"/>
+          <circle cx="300" cy="8"  r=".6" fill="white" opacity=".6"/>
+          <circle cx="370" cy="25" r=".8" fill="white" opacity=".5"/>
+          <circle cx="10"  cy="80" r=".5" fill="white" opacity=".45"/>
+          <circle cx="380" cy="70" r=".7" fill="white" opacity=".55"/>
+
+          <!-- Copernicus telescope / observatory icon -->
+          <g transform="translate(280,80)" opacity=".75">
+            <!-- dome -->
+            <ellipse cx="0" cy="0" rx="35" ry="18" fill="rgba(30,50,120,.7)" stroke="rgba(100,160,255,.3)" stroke-width=".8"/>
+            <rect x="-35" y="-2" width="70" height="20" rx="0" fill="rgba(20,40,100,.8)" stroke="rgba(100,160,255,.2)" stroke-width=".5"/>
+            <!-- dome slit -->
+            <rect x="-4" y="-18" width="8" height="18" fill="rgba(100,200,255,.15)"/>
+            <!-- telescope tube -->
+            <rect x="-3" y="-35" width="6" height="20" rx="2" fill="rgba(160,180,220,.6)" stroke="rgba(100,160,255,.3)" stroke-width=".4"/>
+            <!-- eyepiece -->
+            <rect x="-5" y="-40" width="10" height="6" rx="2" fill="rgba(140,160,200,.5)"/>
+            <!-- signal lines from telescope -->
+            <line x1="0" y1="-42" x2="-40" y2="-90" stroke="rgba(100,200,255,.25)" stroke-width=".5" stroke-dasharray="3 2"/>
+            <line x1="0" y1="-42" x2="40"  y2="-85" stroke="rgba(100,200,255,.2)"  stroke-width=".5" stroke-dasharray="3 2"/>
+          </g>
+
+          <!-- orbital diagram: earth center + 6 satellites on orbits -->
+          <g transform="translate(155,230)">
+            <!-- orbit rings -->
+            <ellipse rx="75" ry="75" fill="none" stroke="rgba(100,160,255,.07)" stroke-width="1"/>
+            <ellipse rx="55" ry="55" fill="none" stroke="rgba(100,160,255,.09)" stroke-width=".7"/>
+            <ellipse rx="35" ry="35" fill="none" stroke="rgba(100,160,255,.11)" stroke-width=".6"/>
+
+            <!-- earth mini -->
+            <circle r="18" fill="rgba(20,60,140,.7)" stroke="rgba(80,140,255,.25)" stroke-width="1"/>
+            <circle r="18" fill="none" stroke="rgba(80,180,255,.1)" stroke-width="4"/>
+            <!-- continent -->
+            <ellipse cx="-3" cy="-4" rx="7" ry="9" fill="rgba(40,120,60,.6)"/>
+            <ellipse cx="6"  cy="4"  rx="5" ry="7" fill="rgba(30,100,50,.5)"/>
+            <text y="4" text-anchor="middle" font-family="'Barlow Condensed'" font-size="8" fill="rgba(200,220,255,.5)" letter-spacing="1">ESA</text>
+
+            <!-- sat 1 — top -->
+            <g transform="translate(0,-75)">
+              <rect x="-6" y="-3.5" width="12" height="7" rx="1" fill="rgba(160,190,240,.7)" stroke="rgba(100,180,255,.4)" stroke-width=".4"/>
+              <rect x="-16" y="-1.5" width="9"  height="3" rx=".5" fill="rgba(40,80,200,.6)"/>
+              <rect x="7"   y="-1.5" width="9"  height="3" rx=".5" fill="rgba(40,80,200,.6)"/>
+              <circle cx="0" cy="0" r="1.5" fill="rgba(100,220,255,.9)"/>
+              <text y="12" text-anchor="middle" font-family="'Barlow Condensed'" font-size="8" fill="rgba(120,180,255,.7)" letter-spacing="1">S-1</text>
+            </g>
+            <!-- sat 2 — right -->
+            <g transform="translate(75,0)">
+              <rect x="-6" y="-3.5" width="12" height="7" rx="1" fill="rgba(160,190,240,.7)" stroke="rgba(100,180,255,.4)" stroke-width=".4"/>
+              <rect x="-16" y="-1.5" width="9"  height="3" rx=".5" fill="rgba(40,80,200,.6)"/>
+              <rect x="7"   y="-1.5" width="9"  height="3" rx=".5" fill="rgba(40,80,200,.6)"/>
+              <circle cx="0" cy="0" r="1.5" fill="rgba(100,220,255,.9)"/>
+              <text y="12" text-anchor="middle" font-family="'Barlow Condensed'" font-size="8" fill="rgba(120,180,255,.7)" letter-spacing="1">S-2</text>
+            </g>
+            <!-- sat 3 — bottom -->
+            <g transform="translate(0,75)">
+              <rect x="-6" y="-3.5" width="12" height="7" rx="1" fill="rgba(160,190,240,.7)" stroke="rgba(100,180,255,.4)" stroke-width=".4"/>
+              <rect x="-16" y="-1.5" width="9"  height="3" rx=".5" fill="rgba(40,80,200,.6)"/>
+              <rect x="7"   y="-1.5" width="9"  height="3" rx=".5" fill="rgba(40,80,200,.6)"/>
+              <circle cx="0" cy="0" r="1.5" fill="rgba(100,220,255,.9)"/>
+              <text y="-10" text-anchor="middle" font-family="'Barlow Condensed'" font-size="8" fill="rgba(120,180,255,.7)" letter-spacing="1">S-3</text>
+            </g>
+            <!-- sat 4 — left -->
+            <g transform="translate(-75,0)">
+              <rect x="-6" y="-3.5" width="12" height="7" rx="1" fill="rgba(160,190,240,.7)" stroke="rgba(100,180,255,.4)" stroke-width=".4"/>
+              <rect x="-16" y="-1.5" width="9"  height="3" rx=".5" fill="rgba(40,80,200,.6)"/>
+              <rect x="7"   y="-1.5" width="9"  height="3" rx=".5" fill="rgba(40,80,200,.6)"/>
+              <circle cx="0" cy="0" r="1.5" fill="rgba(100,220,255,.9)"/>
+              <text y="12" text-anchor="middle" font-family="'Barlow Condensed'" font-size="8" fill="rgba(120,180,255,.7)" letter-spacing="1">S-5P</text>
+            </g>
+
+            <!-- arc trails -->
+            <path d="M0,-75 A75,75 0 0,1 75,0" fill="none" stroke="rgba(100,200,255,.3)" stroke-width="1" stroke-dasharray="4 2"/>
+          </g>
+        </svg>
+
+        <div class="sc">
+          <div>
+            <span class="lbl">03 · Programa Europeo</span>
+            <div class="accent" style="margin-top:8px;background:linear-gradient(90deg,#4499ff,transparent)"></div>
+            <div class="big" style="font-size:44px">COPERNICUS<br><span style="color:#4499ff">PROGRAMA</span></div>
+            <div class="sub">El sistema de observación más ambicioso de Europa</div>
+          </div>
+          <div style="margin-top:auto">
+            <div class="bar-row"><span class="bar-lbl">Tierra</span><div class="bar-track"><div class="bar-fill" style="width:90%;background:linear-gradient(90deg,#2266ff,#44aaff)"></div></div><span class="bar-val">90%</span></div>
+            <div class="bar-row"><span class="bar-lbl">Mar</span><div class="bar-track"><div class="bar-fill" style="width:85%;background:linear-gradient(90deg,#1155ee,#22aaee)"></div></div><span class="bar-val">85%</span></div>
+            <div class="bar-row"><span class="bar-lbl">Atmósfera</span><div class="bar-track"><div class="bar-fill" style="width:78%;background:linear-gradient(90deg,#0044cc,#2299dd)"></div></div><span class="bar-val">78%</span></div>
+            <div class="bar-row"><span class="bar-lbl">Clima</span><div class="bar-track"><div class="bar-fill" style="width:70%;background:linear-gradient(90deg,#1166cc,#44bbdd)"></div></div><span class="bar-val">70%</span></div>
+            <div class="body" style="margin-top:7px">Cobertura por servicio temático. Datos abiertos y gratuitos para toda la humanidad.</div>
+          </div>
+        </div>
+        <div class="num-bg">03</div>
+      </div>
+
+
+      <!-- ═══════════════════════════════════════════
+           SLIDE 4 — Satélites Sentinel
+      ════════════════════════════════════════════ -->
+      <div class="slide" style="background:#010715">
+        <div class="grid-ov"></div><div class="noise-ov"></div><div class="scanline-ov"></div>
+        <div class="cm cm-tl"></div><div class="cm cm-tr"></div><div class="cm cm-bl"></div><div class="cm cm-br"></div>
+
+        <svg style="position:absolute;inset:0;z-index:1;width:100%;height:100%" viewBox="0 0 390 390">
+          <defs>
+            <radialGradient id="radar4" cx="75%" cy="28%" r="40%">
+              <stop offset="0%" stop-color="rgba(40,120,255,.18)"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+          </defs>
+          <rect width="390" height="390" fill="url(#radar4)"/>
+
+          <!-- stars -->
+          <circle cx="15"  cy="25" r=".7" fill="white" opacity=".7"/>
+          <circle cx="70"  cy="12" r=".5" fill="white" opacity=".6"/>
+          <circle cx="200" cy="8"  r=".8" fill="white" opacity=".75"/>
+          <circle cx="360" cy="18" r=".6" fill="white" opacity=".55"/>
+          <circle cx="380" cy="55" r=".5" fill="white" opacity=".5"/>
+
+          <!-- Large sentinel satellite illustration -->
+          <g transform="translate(280,110) rotate(15)">
+            <!-- main bus body -->
+            <rect x="-20" y="-28" width="40" height="56" rx="4" fill="rgba(140,170,220,.7)" stroke="rgba(180,210,255,.4)" stroke-width="1"/>
+            <!-- body panels detail -->
+            <line x1="-20" y1="-10" x2="20" y2="-10" stroke="rgba(100,140,200,.4)" stroke-width=".5"/>
+            <line x1="-20" y1="6"   x2="20" y2="6"   stroke="rgba(100,140,200,.4)" stroke-width=".5"/>
+            <line x1="0"   y1="-28" x2="0"  y2="28"  stroke="rgba(100,140,200,.3)" stroke-width=".5"/>
+            <!-- solar panels left -->
+            <rect x="-65" y="-8" width="43" height="16" rx="2" fill="rgba(30,70,180,.75)" stroke="rgba(80,140,255,.4)" stroke-width=".5"/>
+            <line x1="-56" y1="-8" x2="-56" y2="8" stroke="rgba(80,140,255,.3)" stroke-width=".4"/>
+            <line x1="-47" y1="-8" x2="-47" y2="8" stroke="rgba(80,140,255,.3)" stroke-width=".4"/>
+            <line x1="-38" y1="-8" x2="-38" y2="8" stroke="rgba(80,140,255,.3)" stroke-width=".4"/>
+            <line x1="-29" y1="-8" x2="-29" y2="8" stroke="rgba(80,140,255,.3)" stroke-width=".4"/>
+            <!-- solar panels right -->
+            <rect x="22" y="-8" width="43" height="16" rx="2" fill="rgba(30,70,180,.75)" stroke="rgba(80,140,255,.4)" stroke-width=".5"/>
+            <line x1="31" y1="-8" x2="31" y2="8" stroke="rgba(80,140,255,.3)" stroke-width=".4"/>
+            <line x1="40" y1="-8" x2="40" y2="8" stroke="rgba(80,140,255,.3)" stroke-width=".4"/>
+            <line x1="49" y1="-8" x2="49" y2="8" stroke="rgba(80,140,255,.3)" stroke-width=".4"/>
+            <line x1="58" y1="-8" x2="58" y2="8" stroke="rgba(80,140,255,.3)" stroke-width=".4"/>
+            <!-- SAR antenna -->
+            <rect x="-18" y="28" width="36" height="8" rx="1" fill="rgba(100,130,180,.6)" stroke="rgba(140,180,255,.3)" stroke-width=".4"/>
+            <!-- antenna connection -->
+            <rect x="-2" y="22" width="4" height="7" fill="rgba(120,150,200,.5)"/>
+            <!-- sensor lens / aperture -->
+            <circle cx="0" cy="-16" r="6" fill="rgba(20,40,100,.8)" stroke="rgba(100,180,255,.4)" stroke-width=".7"/>
+            <circle cx="0" cy="-16" r="3" fill="rgba(100,200,255,.5)"/>
+            <circle cx="0" cy="-16" r="1" fill="rgba(200,240,255,.9)"/>
+            <!-- status LED -->
+            <circle cx="12" cy="18" r="2" fill="rgba(100,255,160,.8)"/>
+          </g>
+
+          <!-- radar sweep / scan lines from satellite down -->
+          <line x1="280" y1="138" x2="180" y2="280" stroke="rgba(100,200,255,.2)" stroke-width=".8" stroke-dasharray="6 3"/>
+          <line x1="280" y1="138" x2="240" y2="290" stroke="rgba(100,200,255,.15)" stroke-width=".6" stroke-dasharray="5 3"/>
+          <line x1="280" y1="138" x2="310" y2="290" stroke="rgba(100,200,255,.1)" stroke-width=".5" stroke-dasharray="4 4"/>
+
+          <!-- ground swath indication -->
+          <polygon points="175,285 315,295 300,310 170,300" fill="rgba(40,100,200,.08)" stroke="rgba(100,160,255,.15)" stroke-width=".5"/>
+
+          <!-- HUD circle around satellite -->
+          <circle cx="280" cy="110" r="50" fill="none" stroke="rgba(100,200,255,.12)" stroke-width=".6"/>
+          <circle cx="280" cy="110" r="65" fill="none" stroke="rgba(100,200,255,.07)" stroke-width=".5" stroke-dasharray="3 3"/>
+
+          <!-- small constellation satellites -->
+          <g transform="translate(60,200)" opacity=".5">
+            <rect x="-5" y="-3" width="10" height="6" rx="1" fill="rgba(140,180,240,.6)" stroke="rgba(100,180,255,.3)" stroke-width=".3"/>
+            <rect x="-12" y="-1" width="6"  height="2" rx=".5" fill="rgba(40,80,200,.6)"/>
+            <rect x="6"   y="-1" width="6"  height="2" rx=".5" fill="rgba(40,80,200,.6)"/>
+            <circle cx="0" cy="0" r="1" fill="rgba(100,220,255,.9)"/>
+          </g>
+          <g transform="translate(90,160)" opacity=".4">
+            <rect x="-5" y="-3" width="10" height="6" rx="1" fill="rgba(140,180,240,.6)" stroke="rgba(100,180,255,.3)" stroke-width=".3"/>
+            <rect x="-12" y="-1" width="6"  height="2" rx=".5" fill="rgba(40,80,200,.5)"/>
+            <rect x="6"   y="-1" width="6"  height="2" rx=".5" fill="rgba(40,80,200,.5)"/>
+            <circle cx="0" cy="0" r="1" fill="rgba(100,220,255,.8)"/>
+          </g>
+        </svg>
+
+        <div class="sc">
+          <div>
+            <span class="lbl">04 · Flota Orbital</span>
+            <div class="accent" style="margin-top:8px;background:linear-gradient(90deg,#4499ff,transparent)"></div>
+            <div class="big" style="font-size:46px">SATÉLITES<br><span style="color:#4499ff">SENTINEL</span></div>
+            <div class="sub">Los guardianes silenciosos del planeta</div>
+          </div>
+          <div style="margin-top:auto">
+            <div class="body" style="margin-bottom:10px">Cada satélite monitorea una capa del planeta. Datos abiertos para toda la humanidad.</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:10px">
+              <div style="background:rgba(20,50,140,.5);border:.5px solid rgba(100,160,255,.2);border-radius:4px;padding:6px 8px">
+                <div style="font-family:'Bebas Neue';font-size:13px;color:rgba(100,200,255,.9);letter-spacing:1px">S-1 · SAR Radar</div>
+                <div style="font-family:'Barlow Condensed';font-size:9px;color:rgba(100,160,255,.55);letter-spacing:1px">Todo tiempo · 24/7</div>
+              </div>
+              <div style="background:rgba(20,50,140,.5);border:.5px solid rgba(100,160,255,.2);border-radius:4px;padding:6px 8px">
+                <div style="font-family:'Bebas Neue';font-size:13px;color:rgba(100,200,255,.9);letter-spacing:1px">S-2 · Óptico</div>
+                <div style="font-family:'Barlow Condensed';font-size:9px;color:rgba(100,160,255,.55);letter-spacing:1px">10m resolución</div>
+              </div>
+              <div style="background:rgba(20,50,140,.5);border:.5px solid rgba(100,160,255,.2);border-radius:4px;padding:6px 8px">
+                <div style="font-family:'Bebas Neue';font-size:13px;color:rgba(100,200,255,.9);letter-spacing:1px">S-3 · Marino</div>
+                <div style="font-family:'Barlow Condensed';font-size:9px;color:rgba(100,160,255,.55);letter-spacing:1px">Océanos · Hielo</div>
+              </div>
+              <div style="background:rgba(20,50,140,.5);border:.5px solid rgba(100,160,255,.2);border-radius:4px;padding:6px 8px">
+                <div style="font-family:'Bebas Neue';font-size:13px;color:rgba(100,200,255,.9);letter-spacing:1px">S-5P · Atm.</div>
+                <div style="font-family:'Barlow Condensed';font-size:9px;color:rgba(100,160,255,.55);letter-spacing:1px">Calidad del aire</div>
+              </div>
+            </div>
+            <div class="stat-row">
+              <div><div class="stat-v">10m</div><div class="stat-l">Resolución</div></div>
+              <div><div class="stat-v">5d</div><div class="stat-l">Revisita</div></div>
+              <div><div class="stat-v">12+</div><div class="stat-l">Sats activos</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="num-bg">04</div>
+      </div>
+
+
+      <!-- ═══════════════════════════════════════════
+           SLIDE 5 — Gestión de emergencias
+      ════════════════════════════════════════════ -->
+      <div class="slide" style="background:#0a0005">
+        <div class="grid-ov"></div><div class="noise-ov"></div>
+        <div class="cm cm-tl"></div><div class="cm cm-tr"></div><div class="cm cm-bl"></div><div class="cm cm-br"></div>
+
+        <svg style="position:absolute;inset:0;z-index:1;width:100%;height:100%" viewBox="0 0 390 390">
+          <defs>
+            <radialGradient id="fire5" cx="68%" cy="42%" r="42%">
+              <stop offset="0%" stop-color="rgba(255,70,0,.22)"/>
+              <stop offset="60%" stop-color="rgba(200,50,0,.08)"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+          </defs>
+          <rect width="390" height="390" fill="url(#fire5)"/>
+
+          <!-- stars dim -->
+          <circle cx="20"  cy="15" r=".6" fill="white" opacity=".5"/>
+          <circle cx="80"  cy="8"  r=".4" fill="white" opacity=".4"/>
+          <circle cx="160" cy="20" r=".6" fill="white" opacity=".45"/>
+          <circle cx="350" cy="12" r=".5" fill="white" opacity=".5"/>
+
+          <!-- Wildfire scene -->
+          <!-- terrain base -->
+          <rect x="0" y="290" width="390" height="100" fill="rgba(30,15,5,.6)"/>
+          <ellipse cx="195" cy="290" rx="200" ry="18" fill="rgba(20,10,3,.7)"/>
+
+          <!-- trees (burnt silhouettes) -->
+          <g opacity=".5">
+            <rect x="40" y="250" width="4" height="40" fill="rgba(30,15,5,.8)"/>
+            <ellipse cx="42" cy="248" rx="10" ry="14" fill="rgba(20,10,3,.7)"/>
+            <rect x="70" y="240" width="3" height="50" fill="rgba(30,15,5,.8)"/>
+            <ellipse cx="71" cy="238" rx="8"  ry="12" fill="rgba(15,8,2,.6)"/>
+            <rect x="55" y="255" width="4" height="35" fill="rgba(40,20,5,.7)"/>
+            <ellipse cx="57" cy="253" rx="9"  ry="11" fill="rgba(20,10,3,.6)"/>
+          </g>
+
+          <!-- fire flames (multiple) -->
+          <g transform="translate(250,250)" opacity=".85">
+            <path d="M0,0 C-8,-20 -15,-10 -10,-35 C-5,-55 5,-45 0,-65 C8,-50 18,-40 15,-20 C18,-15 22,-5 18,0 Z" fill="rgba(255,140,20,.7)"/>
+            <path d="M0,0 C-5,-15 -10,-8 -7,-25 C-3,-40 3,-32 0,-48 C5,-36 12,-28 10,-14 C13,-10 16,-3 12,0 Z" fill="rgba(255,180,40,.8)"/>
+            <path d="M0,0 C-3,-10 -6,-5 -4,-18 C-1,-28 2,-22 0,-34 C3,-25 8,-18 6,-9 C8,-6 10,-2 8,0 Z" fill="rgba(255,220,100,.9)"/>
+          </g>
+          <g transform="translate(280,260)" opacity=".7">
+            <path d="M0,0 C-6,-15 -10,-8 -8,-28 C-4,-42 4,-34 0,-52 C7,-40 14,-30 12,-16 C15,-11 18,-4 14,0 Z" fill="rgba(255,120,15,.7)"/>
+            <path d="M0,0 C-3,-10 -5,-5 -4,-20 C-1,-30 2,-24 0,-36 C4,-27 8,-20 7,-10 C9,-7 11,-2 8,0 Z" fill="rgba(255,200,60,.85)"/>
+          </g>
+          <g transform="translate(230,265)" opacity=".6">
+            <path d="M0,0 C-5,-12 -8,-6 -6,-22 C-3,-34 3,-28 0,-42 C5,-32 11,-24 9,-12 C12,-8 14,-3 11,0 Z" fill="rgba(255,100,10,.65)"/>
+            <path d="M0,0 C-2,-8 -4,-4 -3,-15 C-1,-24 2,-18 0,-28 C3,-21 7,-15 5,-8 C7,-5 8,-1 6,0 Z" fill="rgba(255,180,50,.8)"/>
+          </g>
+
+          <!-- smoke plumes -->
+          <ellipse cx="255" cy="200" rx="20" ry="10" fill="rgba(80,40,20,.2)" transform="rotate(-10,255,200)"/>
+          <ellipse cx="260" cy="175" rx="16" ry="8"  fill="rgba(60,30,15,.15)" transform="rotate(-15,260,175)"/>
+          <ellipse cx="265" cy="155" rx="14" ry="6"  fill="rgba(50,25,12,.1)"  transform="rotate(-20,265,155)"/>
+
+          <!-- satellite overhead with scan beam -->
+          <g transform="translate(310,60)">
+            <rect x="-8" y="-5" width="16" height="10" rx="1.5" fill="rgba(160,190,240,.7)" stroke="rgba(100,180,255,.4)" stroke-width=".5"/>
+            <rect x="-20" y="-2" width="11" height="4" rx=".5" fill="rgba(40,80,200,.6)"/>
+            <rect x="9"   y="-2" width="11" height="4" rx=".5" fill="rgba(40,80,200,.6)"/>
+            <circle cx="0" cy="0" r="2" fill="rgba(100,220,255,.9)"/>
+          </g>
+          <!-- scan beam cone -->
+          <polygon points="310,70 240,250 280,255" fill="rgba(255,100,50,.06)" stroke="rgba(255,100,50,.12)" stroke-width=".5"/>
+          <line x1="310" y1="70" x2="255" y2="252" stroke="rgba(255,100,50,.2)" stroke-width=".6" stroke-dasharray="5 3"/>
+
+          <!-- targeting reticle over fire -->
+          <rect x="228" y="240" width="56" height="30" rx="2" fill="none" stroke="rgba(255,100,50,.5)" stroke-width=".8"/>
+          <line x1="256" y1="240" x2="256" y2="234" stroke="rgba(255,100,50,.4)" stroke-width=".6"/>
+          <line x1="256" y1="270" x2="256" y2="276" stroke="rgba(255,100,50,.4)" stroke-width=".6"/>
+          <line x1="228" y1="255" x2="222" y2="255" stroke="rgba(255,100,50,.4)" stroke-width=".6"/>
+          <line x1="284" y1="255" x2="290" y2="255" stroke="rgba(255,100,50,.4)" stroke-width=".6"/>
+        </svg>
+
+        <div class="sc">
+          <div>
+            <span class="lbl">05 · Crisis Response</span>
+            <div class="accent" style="margin-top:8px;background:linear-gradient(90deg,#ff4400,transparent)"></div>
+            <div class="big" style="font-size:40px">GESTIÓN DE<br><span style="color:#ff4400">EMERGENCIAS</span></div>
+            <div class="sub">Respuesta espacial ante catástrofes</div>
+          </div>
+          <div style="margin-top:auto">
+            <div class="status-line"><div class="alert-dot"></div><div style="font-family:'Barlow Condensed';font-size:10px;letter-spacing:1px;color:rgba(255,120,80,.85)">Incendio forestal · Portugal · ACTIVO</div></div>
+            <div class="status-line"><div class="s-dot" style="background:#ff8800"></div><div style="font-family:'Barlow Condensed';font-size:10px;letter-spacing:1px;color:rgba(255,180,100,.8)">Inundación · Grecia · Monitoreo</div></div>
+            <div class="status-line"><div class="s-dot" style="background:#ffcc00"></div><div style="font-family:'Barlow Condensed';font-size:10px;letter-spacing:1px;color:rgba(255,220,100,.8)">Sequía · Ibérica · Seguimiento</div></div>
+            <div class="status-line"><div class="s-dot" style="background:#44ff88"></div><div style="font-family:'Barlow Condensed';font-size:10px;letter-spacing:1px;color:rgba(100,255,150,.8)">Terremoto · Turquía · Resuelto</div></div>
+            <div class="body" style="margin-top:8px">Activación orbital en menos de 3 horas desde el evento. Mapas de daños en tiempo real.</div>
+          </div>
+        </div>
+        <div class="num-bg">05</div>
+      </div>
+
+
+      <!-- ═══════════════════════════════════════════
+           SLIDE 6 — IA y datos espaciales
+      ════════════════════════════════════════════ -->
+      <div class="slide" style="background:#000a12">
+        <div class="grid-ov"></div><div class="noise-ov"></div>
+        <div class="cm cm-tl"></div><div class="cm cm-tr"></div><div class="cm cm-bl"></div><div class="cm cm-br"></div>
+
+        <svg style="position:absolute;inset:0;z-index:1;width:100%;height:100%" viewBox="0 0 390 390">
+          <defs>
+            <radialGradient id="aiglow" cx="65%" cy="45%" r="45%">
+              <stop offset="0%" stop-color="rgba(40,120,255,.15)"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+          </defs>
+          <rect width="390" height="390" fill="url(#aiglow)"/>
+
+          <!-- stars -->
+          <circle cx="15"  cy="20" r=".6" fill="white" opacity=".5"/>
+          <circle cx="50"  cy="10" r=".5" fill="white" opacity=".55"/>
+          <circle cx="350" cy="15" r=".7" fill="white" opacity=".6"/>
+          <circle cx="380" cy="40" r=".5" fill="white" opacity=".45"/>
+
+          <!-- Neural network visualization -->
+          <!-- Input layer -->
+          <circle cx="220" cy="100" r="7" fill="rgba(30,70,180,.6)" stroke="rgba(80,150,255,.4)" stroke-width=".7"/>
+          <circle cx="220" cy="130" r="7" fill="rgba(30,70,180,.6)" stroke="rgba(80,150,255,.4)" stroke-width=".7"/>
+          <circle cx="220" cy="160" r="7" fill="rgba(30,70,180,.6)" stroke="rgba(80,150,255,.4)" stroke-width=".7"/>
+          <circle cx="220" cy="190" r="7" fill="rgba(30,70,180,.6)" stroke="rgba(80,150,255,.4)" stroke-width=".7"/>
+          <!-- Hidden layer 1 -->
+          <circle cx="270" cy="110" r="7" fill="rgba(20,60,160,.6)" stroke="rgba(60,130,255,.35)" stroke-width=".6"/>
+          <circle cx="270" cy="140" r="7" fill="rgba(20,60,160,.6)" stroke="rgba(60,130,255,.35)" stroke-width=".6"/>
+          <circle cx="270" cy="170" r="7" fill="rgba(20,60,160,.6)" stroke="rgba(60,130,255,.35)" stroke-width=".6"/>
+          <!-- Hidden layer 2 -->
+          <circle cx="320" cy="120" r="7" fill="rgba(15,50,140,.6)" stroke="rgba(50,110,255,.3)" stroke-width=".6"/>
+          <circle cx="320" cy="155" r="7" fill="rgba(15,50,140,.6)" stroke="rgba(50,110,255,.3)" stroke-width=".6"/>
+          <!-- Output -->
+          <circle cx="365" cy="137" r="9" fill="rgba(40,120,255,.7)" stroke="rgba(100,180,255,.5)" stroke-width="1"/>
+          <circle cx="365" cy="137" r="5" fill="rgba(100,200,255,.5)"/>
+
+          <!-- connection lines -->
+          <line x1="227" y1="100" x2="263" y2="110" stroke="rgba(80,150,255,.15)" stroke-width=".4"/>
+          <line x1="227" y1="100" x2="263" y2="140" stroke="rgba(80,150,255,.12)" stroke-width=".4"/>
+          <line x1="227" y1="100" x2="263" y2="170" stroke="rgba(80,150,255,.1)"  stroke-width=".4"/>
+          <line x1="227" y1="130" x2="263" y2="110" stroke="rgba(80,150,255,.15)" stroke-width=".4"/>
+          <line x1="227" y1="130" x2="263" y2="140" stroke="rgba(80,150,255,.18)" stroke-width=".5"/>
+          <line x1="227" y1="130" x2="263" y2="170" stroke="rgba(80,150,255,.12)" stroke-width=".4"/>
+          <line x1="227" y1="160" x2="263" y2="110" stroke="rgba(80,150,255,.1)"  stroke-width=".4"/>
+          <line x1="227" y1="160" x2="263" y2="140" stroke="rgba(80,150,255,.14)" stroke-width=".4"/>
+          <line x1="227" y1="160" x2="263" y2="170" stroke="rgba(80,150,255,.17)" stroke-width=".4"/>
+          <line x1="227" y1="190" x2="263" y2="110" stroke="rgba(80,150,255,.08)" stroke-width=".3"/>
+          <line x1="227" y1="190" x2="263" y2="140" stroke="rgba(80,150,255,.1)"  stroke-width=".4"/>
+          <line x1="227" y1="190" x2="263" y2="170" stroke="rgba(80,150,255,.13)" stroke-width=".4"/>
+          <line x1="277" y1="110" x2="313" y2="120" stroke="rgba(60,130,255,.12)" stroke-width=".4"/>
+          <line x1="277" y1="110" x2="313" y2="155" stroke="rgba(60,130,255,.1)"  stroke-width=".3"/>
+          <line x1="277" y1="140" x2="313" y2="120" stroke="rgba(60,130,255,.14)" stroke-width=".4"/>
+          <line x1="277" y1="140" x2="313" y2="155" stroke="rgba(60,130,255,.16)" stroke-width=".4"/>
+          <line x1="277" y1="170" x2="313" y2="120" stroke="rgba(60,130,255,.1)"  stroke-width=".3"/>
+          <line x1="277" y1="170" x2="313" y2="155" stroke="rgba(60,130,255,.13)" stroke-width=".4"/>
+          <line x1="327" y1="120" x2="356" y2="137" stroke="rgba(100,180,255,.25)" stroke-width=".6"/>
+          <line x1="327" y1="155" x2="356" y2="137" stroke="rgba(100,180,255,.22)" stroke-width=".6"/>
+
+          <!-- satellite image chip being processed -->
+          <g transform="translate(30,100)">
+            <rect width="130" height="110" rx="3" fill="rgba(10,25,70,.6)" stroke="rgba(80,140,255,.2)" stroke-width=".5"/>
+            <!-- fake satellite image grid -->
+            <rect x="5"  y="5"  width="58" height="45" fill="rgba(20,60,40,.5)"/>
+            <rect x="65" y="5"  width="58" height="45" fill="rgba(20,50,80,.5)"/>
+            <rect x="5"  y="52" width="58" height="52" fill="rgba(30,40,60,.5)"/>
+            <rect x="65" y="52" width="58" height="52" fill="rgba(40,80,50,.4)"/>
+            <!-- detected object highlight -->
+            <rect x="72" y="58" width="20" height="16" rx="1" fill="none" stroke="rgba(255,200,50,.7)" stroke-width=".8"/>
+            <rect x="85" y="62" width="5"  height="4"  rx=".5" fill="rgba(255,200,50,.4)"/>
+            <!-- scan line across image -->
+            <rect x="5" y="70" width="120" height="1.5" fill="rgba(100,200,255,.15)"/>
+            <!-- label -->
+            <text x="65" y="112" text-anchor="middle" font-family="'Barlow Condensed'" font-size="8" fill="rgba(100,180,255,.5)" letter-spacing="1">IMAGEN SAT · PROCESANDO</text>
+            <!-- processing arrow -->
+            <line x1="133" y1="55" x2="218" y2="145" stroke="rgba(80,150,255,.2)" stroke-width=".6" stroke-dasharray="4 2"/>
+          </g>
+
+          <!-- data stream text on side -->
+          <text x="15" y="300" font-family="'Barlow Condensed'" font-size="7" fill="rgba(40,120,255,.25)" letter-spacing="1">01001000 10110100</text>
+          <text x="15" y="312" font-family="'Barlow Condensed'" font-size="7" fill="rgba(40,120,255,.2)"  letter-spacing="1">11001010 00110110</text>
+          <text x="15" y="324" font-family="'Barlow Condensed'" font-size="7" fill="rgba(40,120,255,.15)" letter-spacing="1">10101010 11110000</text>
+          <text x="15" y="336" font-family="'Barlow Condensed'" font-size="7" fill="rgba(40,120,255,.12)" letter-spacing="1">00111100 10010101</text>
+        </svg>
+
+        <div class="sc">
+          <div>
+            <span class="lbl">06 · Machine Learning · AI</span>
+            <div class="accent" style="margin-top:8px;background:linear-gradient(90deg,#4499ff,transparent)"></div>
+            <div class="big" style="font-size:38px">INTELIGENCIA<br><span style="color:#4499ff">ARTIFICIAL</span><br>& ESPACIO</div>
+            <div class="sub">Datos que el ojo humano no puede ver</div>
+          </div>
+          <div style="margin-top:auto">
+            <div class="bar-row"><span class="bar-lbl">Deep Learning</span><div class="bar-track"><div class="bar-fill" style="width:88%;background:linear-gradient(90deg,#4499ff,#88ccff)"></div></div><span class="bar-val">88%</span></div>
+            <div class="bar-row"><span class="bar-lbl">Detección</span><div class="bar-track"><div class="bar-fill" style="width:94%;background:linear-gradient(90deg,#2266ff,#66aaff)"></div></div><span class="bar-val">94%</span></div>
+            <div class="bar-row"><span class="bar-lbl">Predicción</span><div class="bar-track"><div class="bar-fill" style="width:76%;background:linear-gradient(90deg,#1155ee,#4499dd)"></div></div><span class="bar-val">76%</span></div>
+            <div class="body" style="margin-top:7px">Más de 2 petabytes procesados por IA en 2023. Detección automática de desastres, cambios de uso del suelo y contaminación.</div>
+          </div>
+        </div>
+        <div class="num-bg">06</div>
+      </div>
+
+
+      <!-- ═══════════════════════════════════════════
+           SLIDE 7 — Artemis II
+      ════════════════════════════════════════════ -->
+      <div class="slide" style="background:#03000c">
+        <div class="grid-ov"></div><div class="noise-ov"></div><div class="scanline-ov"></div>
+        <div class="cm cm-tl"></div><div class="cm cm-tr"></div><div class="cm cm-bl"></div><div class="cm cm-br"></div>
+
+        <svg style="position:absolute;inset:0;z-index:1;width:100%;height:100%" viewBox="0 0 390 390">
+          <defs>
+            <radialGradient id="moongrad" cx="50%" cy="45%" r="50%">
+              <stop offset="0%" stop-color="#9090a8"/>
+              <stop offset="45%" stop-color="#505068"/>
+              <stop offset="80%" stop-color="#282840"/>
+              <stop offset="100%" stop-color="#141428"/>
+            </radialGradient>
+            <radialGradient id="moonglow7" cx="50%" cy="50%" r="50%">
+              <stop offset="72%" stop-color="transparent"/>
+              <stop offset="100%" stop-color="rgba(160,160,200,.08)"/>
+            </radialGradient>
+            <radialGradient id="spbg7" cx="30%" cy="30%" r="60%">
+              <stop offset="0%" stop-color="rgba(10,5,30,.8)"/>
+              <stop offset="100%" stop-color="#01000a"/>
+            </radialGradient>
+            <clipPath id="moonclip7"><circle cx="295" cy="115" r="95"/></clipPath>
+          </defs>
+
+          <rect width="390" height="390" fill="url(#spbg7)"/>
+
+          <!-- stars -->
+          <circle cx="20"  cy="20"  r=".8" fill="white" opacity=".9"/>
+          <circle cx="55"  cy="10"  r=".5" fill="white" opacity=".7"/>
+          <circle cx="100" cy="30"  r=".7" fill="white" opacity=".75"/>
+          <circle cx="150" cy="8"   r=".6" fill="white" opacity=".65"/>
+          <circle cx="190" cy="22"  r=".9" fill="white" opacity=".8"/>
+          <circle cx="10"  cy="70"  r=".5" fill="white" opacity=".55"/>
+          <circle cx="30"  cy="100" r=".7" fill="white" opacity=".6"/>
+          <circle cx="50"  cy="140" r=".5" fill="white" opacity=".5"/>
+          <circle cx="15"  cy="170" r=".6" fill="white" opacity=".45"/>
+          <circle cx="380" cy="200" r=".5" fill="white" opacity=".5"/>
+          <circle cx="370" cy="250" r=".6" fill="white" opacity=".4"/>
+          <circle cx="350" cy="300" r=".4" fill="white" opacity=".35"/>
+          <circle cx="390" cy="350" r=".5" fill="white" opacity=".3"/>
+          <!-- milky way suggestion -->
+          <ellipse cx="100" cy="60" rx="80" ry="6" fill="rgba(200,210,255,.02)" transform="rotate(-30,100,60)"/>
+          <ellipse cx="80"  cy="70" rx="60" ry="4" fill="rgba(200,210,255,.015)" transform="rotate(-30,80,70)"/>
+
+          <!-- Moon -->
+          <circle cx="295" cy="115" r="95" fill="url(#moongrad)"/>
+          <!-- craters -->
+          <g clip-path="url(#moonclip7)">
+            <circle cx="270" cy="80"  r="18" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.06)" stroke-width=".5"/>
+            <circle cx="270" cy="80"  r="14" fill="rgba(0,0,0,.15)"/>
+            <circle cx="320" cy="130" r="12" fill="rgba(0,0,0,.18)" stroke="rgba(255,255,255,.05)" stroke-width=".4"/>
+            <circle cx="320" cy="130" r="9"  fill="rgba(0,0,0,.12)"/>
+            <circle cx="285" cy="155" r="20" fill="rgba(0,0,0,.2)"  stroke="rgba(255,255,255,.05)" stroke-width=".5"/>
+            <circle cx="285" cy="155" r="15" fill="rgba(0,0,0,.14)"/>
+            <circle cx="250" cy="130" r="10" fill="rgba(0,0,0,.16)"/>
+            <circle cx="310" cy="85"  r="7"  fill="rgba(0,0,0,.12)"/>
+            <circle cx="330" cy="105" r="5"  fill="rgba(0,0,0,.1)"/>
+            <!-- shadow terminator -->
+            <rect x="200" y="20" width="30" height="190" fill="rgba(0,0,0,.35)"/>
+          </g>
+          <!-- atmosphere rim -->
+          <circle cx="295" cy="115" r="95" fill="url(#moonglow7)"/>
+          <circle cx="295" cy="115" r="95" fill="none" stroke="rgba(180,180,220,.1)" stroke-width="1"/>
+
+          <!-- SLS Rocket -->
+          <g transform="translate(80,320) rotate(-72)">
+            <!-- main core stage -->
+            <rect x="-10" y="-130" width="20" height="130" rx="3" fill="rgba(220,225,240,.85)" stroke="rgba(180,200,230,.5)" stroke-width=".6"/>
+            <!-- orange tank (ET) -->
+            <rect x="-9" y="-120" width="18" height="90" rx="2" fill="rgba(210,120,40,.7)"/>
+            <!-- RS-25 engines -->
+            <rect x="-8" y="0" width="7" height="10" rx="1" fill="rgba(160,170,200,.7)"/>
+            <rect x="1"  y="0" width="7" height="10" rx="1" fill="rgba(160,170,200,.7)"/>
+            <!-- engine bell detail -->
+            <ellipse cx="-4.5" cy="10" rx="5" ry="3" fill="rgba(120,130,160,.6)"/>
+            <ellipse cx="4.5"  cy="10" rx="5" ry="3" fill="rgba(120,130,160,.6)"/>
+            <!-- nose cone / Orion -->
+            <polygon points="-10,-130 0,-155 10,-130" fill="rgba(200,210,230,.8)" stroke="rgba(180,200,230,.4)" stroke-width=".5"/>
+            <!-- SRBs (solid rocket boosters) left -->
+            <rect x="-22" y="-110" width="10" height="100" rx="2" fill="rgba(200,210,230,.65)" stroke="rgba(180,200,220,.3)" stroke-width=".4"/>
+            <polygon points="-22,-110 -17,-125 -12,-110" fill="rgba(190,200,220,.7)"/>
+            <rect x="-22" y="-10" width="10" height="12" rx="1" fill="rgba(140,150,180,.5)"/>
+            <!-- SRBs right -->
+            <rect x="12" y="-110" width="10" height="100" rx="2" fill="rgba(200,210,230,.65)" stroke="rgba(180,200,220,.3)" stroke-width=".4"/>
+            <polygon points="12,-110 17,-125 22,-110" fill="rgba(190,200,220,.7)"/>
+            <rect x="12" y="-10" width="10" height="12" rx="1" fill="rgba(140,150,180,.5)"/>
+            <!-- NASA stripe -->
+            <rect x="-10" y="-60" width="20" height="4" fill="rgba(20,60,200,.6)"/>
+            <!-- plume / exhaust -->
+            <path d="M-8,10 C-12,30 -18,50 -10,70 C-5,85 5,85 10,70 C18,50 12,30 8,10 Z" fill="rgba(180,140,80,.25)"/>
+            <path d="M-5,10 C-8,25 -10,40 -5,55 C-2,65 2,65 5,55 C10,40 8,25 5,10 Z" fill="rgba(220,200,120,.3)"/>
+            <path d="M-2,10 C-4,20 -4,32 0,42 C2,48 2,48 2,42 C4,32 4,20 2,10 Z" fill="rgba(255,240,200,.4)"/>
+          </g>
+
+          <!-- trajectory arc -->
+          <path d="M115,285 Q180,200 240,160 Q275,140 295,120" fill="none" stroke="rgba(100,200,255,.3)" stroke-width="1.2" stroke-dasharray="6 3"/>
+          <!-- trajectory dots -->
+          <circle cx="155" cy="232" r="2.5" fill="rgba(100,200,255,.5)"/>
+          <circle cx="200" cy="192" r="2"   fill="rgba(100,200,255,.4)"/>
+          <circle cx="240" cy="165" r="2"   fill="rgba(100,200,255,.35)"/>
+
+          <!-- Orion capsule near moon -->
+          <g transform="translate(220,155)">
+            <polygon points="0,-12 10,8 -10,8" fill="rgba(180,200,240,.7)" stroke="rgba(140,180,220,.4)" stroke-width=".6"/>
+            <rect x="-12" y="8" width="24" height="6" rx="1" fill="rgba(140,160,200,.6)"/>
+            <rect x="-20" y="10" width="8" height="2" rx=".5" fill="rgba(40,80,200,.5)"/>
+            <rect x="12"  y="10" width="8" height="2" rx=".5" fill="rgba(40,80,200,.5)"/>
+            <circle cx="0" cy="0" r="2" fill="rgba(100,200,255,.8)"/>
+          </g>
+
+          <!-- Gateway station sketch (very small) -->
+          <g transform="translate(340,80)" opacity=".6">
+            <rect x="-6" y="-3" width="12" height="6" rx="1" fill="rgba(160,180,230,.5)" stroke="rgba(120,160,220,.3)" stroke-width=".3"/>
+            <rect x="-14" y="-1" width="7" height="2" rx=".3" fill="rgba(40,70,180,.5)"/>
+            <rect x="7"   y="-1" width="7" height="2" rx=".3" fill="rgba(40,70,180,.5)"/>
+            <circle cx="0" cy="0" r="1" fill="rgba(100,220,255,.7)"/>
+          </g>
+        </svg>
+
+        <div class="sc">
+          <div>
+            <span class="lbl">07 · NASA × ESA · 2025</span>
+            <div class="accent" style="margin-top:8px;background:linear-gradient(90deg,#c0c0ff,transparent)"></div>
+            <div class="big" style="font-size:52px">ARTEMIS<br><span style="color:#c0c0ff">II</span></div>
+            <div class="sub">El regreso del ser humano a la Luna</div>
+          </div>
+          <div style="margin-top:auto">
+            <div class="tl-item">
+              <div><div class="tl-dot on"></div><div class="tl-vl"></div></div>
+              <div><div style="font-family:'Barlow Condensed';font-size:11px;font-weight:600;color:rgba(200,220,255,.9);letter-spacing:.5px">2022 · Artemis I completada</div><div style="font-family:'Barlow';font-size:9px;color:rgba(120,160,220,.65)">Prueba no tripulada exitosa</div></div>
+            </div>
+            <div class="tl-item">
+              <div><div class="tl-dot on"></div><div class="tl-vl"></div></div>
+              <div><div style="font-family:'Barlow Condensed';font-size:11px;font-weight:600;color:rgba(200,220,255,.9);letter-spacing:.5px">2025 · Artemis II · 4 astronautas</div><div style="font-family:'Barlow';font-size:9px;color:rgba(120,160,220,.65)">Reid Wiseman · Victor Glover · CSA · ESA</div></div>
+            </div>
+            <div class="tl-item">
+              <div><div class="tl-dot"></div></div>
+              <div><div style="font-family:'Barlow Condensed';font-size:11px;font-weight:600;color:rgba(140,180,255,.55);letter-spacing:.5px">2026+ · Artemis III · Alunizaje</div><div style="font-family:'Barlow';font-size:9px;color:rgba(100,140,200,.45)">Primera mujer en la Luna</div></div>
+            </div>
+            <div style="display:flex;gap:7px;margin-top:8px;flex-wrap:wrap">
+              <span class="tag">Orión</span><span class="tag">SLS</span><span class="tag">Gateway</span><span class="tag">NASA</span>
+            </div>
+          </div>
+        </div>
+        <div class="num-bg">07</div>
+      </div>
+
+
+      <!-- ═══════════════════════════════════════════
+           SLIDE 8 — Seguridad espacial
+      ════════════════════════════════════════════ -->
+      <div class="slide" style="background:#05000e">
+        <div class="grid-ov"></div><div class="noise-ov"></div>
+        <div class="cm cm-tl"></div><div class="cm cm-tr"></div><div class="cm cm-bl"></div><div class="cm cm-br"></div>
+
+        <svg style="position:absolute;inset:0;z-index:1;width:100%;height:100%" viewBox="0 0 390 390">
+          <defs>
+            <radialGradient id="radbg8" cx="55%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="rgba(15,5,50,.8)"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+            <radialGradient id="earthmini8" cx="50%" cy="45%" r="50%">
+              <stop offset="0%" stop-color="#1a5aaa"/>
+              <stop offset="60%" stop-color="#0a2a6a"/>
+              <stop offset="100%" stop-color="#050f30"/>
+            </radialGradient>
+          </defs>
+          <rect width="390" height="390" fill="url(#radbg8)"/>
+
+          <!-- stars -->
+          <circle cx="20"  cy="12" r=".7" fill="white" opacity=".7"/>
+          <circle cx="80"  cy="25" r=".5" fill="white" opacity=".55"/>
+          <circle cx="160" cy="8"  r=".6" fill="white" opacity=".65"/>
+          <circle cx="300" cy="18" r=".5" fill="white" opacity=".5"/>
+          <circle cx="370" cy="8"  r=".7" fill="white" opacity=".6"/>
+          <circle cx="380" cy="50" r=".5" fill="white" opacity=".45"/>
+
+          <!-- Earth center -->
+          <circle cx="195" cy="210" r="42" fill="url(#earthmini8)"/>
+          <circle cx="195" cy="210" r="42" fill="none" stroke="rgba(80,140,255,.2)" stroke-width="1"/>
+          <circle cx="185" cy="200" r="12" fill="rgba(30,100,50,.5)"/>
+          <circle cx="200" cy="218" r="8"  fill="rgba(25,90,45,.4)"/>
+          <!-- atmo glow -->
+          <circle cx="195" cy="210" r="46" fill="none" stroke="rgba(80,160,255,.08)" stroke-width="5"/>
+
+          <!-- orbital rings LEO/MEO/GEO -->
+          <ellipse cx="195" cy="210" rx="90"  ry="90"  fill="none" stroke="rgba(255,100,50,.2)"  stroke-width=".8" stroke-dasharray="3 2"/>
+          <ellipse cx="195" cy="210" rx="130" ry="130" fill="none" stroke="rgba(255,180,50,.15)" stroke-width=".7" stroke-dasharray="3 3"/>
+          <ellipse cx="195" cy="210" rx="170" ry="170" fill="none" stroke="rgba(100,200,100,.1)"  stroke-width=".6" stroke-dasharray="4 4"/>
+
+          <!-- LEO labels -->
+          <text x="290" y="218" font-family="'Barlow Condensed'" font-size="8" fill="rgba(255,100,50,.5)" letter-spacing="1">LEO</text>
+          <text x="330" y="218" font-family="'Barlow Condensed'" font-size="8" fill="rgba(255,180,50,.4)" letter-spacing="1">MEO</text>
+
+          <!-- debris objects scattered (random small squares/triangles) -->
+          <!-- LEO debris -->
+          <rect x="192" y="118" width="5" height="3" rx=".5" fill="rgba(200,150,80,.5)" transform="rotate(30,195,120)"/>
+          <rect x="255" y="165" width="4" height="2" rx=".5" fill="rgba(200,150,80,.45)" transform="rotate(-45,257,166)"/>
+          <rect x="132" y="175" width="4" height="3" rx=".5" fill="rgba(200,150,80,.4)" transform="rotate(20,134,177)"/>
+          <rect x="175" y="300" width="3" height="3" rx=".5" fill="rgba(200,150,80,.45)" transform="rotate(60,177,302)"/>
+          <rect x="285" y="240" width="4" height="2" rx=".5" fill="rgba(200,150,80,.4)" transform="rotate(-30,287,241)"/>
+          <rect x="120" y="260" width="3" height="2" rx=".5" fill="rgba(200,150,80,.35)" transform="rotate(10,122,261)"/>
+          <!-- MEO debris -->
+          <polygon points="195,78 198,85 192,85" fill="rgba(255,180,50,.35)"/>
+          <polygon points="340,210 344,218 336,218" fill="rgba(255,180,50,.3)"/>
+          <polygon points="50,210 54,218 46,218" fill="rgba(255,180,50,.3)"/>
+          <!-- dangerous debris with alert -->
+          <rect x="270" y="135" width="6" height="4" rx=".5" fill="rgba(255,60,30,.65)" transform="rotate(-20,273,137)"/>
+          <circle cx="273" cy="137" r="10" fill="none" stroke="rgba(255,60,30,.4)" stroke-width=".6" stroke-dasharray="2 2"/>
+          <line x1="273" y1="125" x2="273" y2="115" stroke="rgba(255,60,30,.35)" stroke-width=".5"/>
+          <text x="278" y="112" font-family="'Barlow Condensed'" font-size="7" fill="rgba(255,100,50,.6)" letter-spacing="1">ALERTA</text>
+
+          <!-- active satellites (nicer shapes) -->
+          <g transform="translate(195,120)">
+            <rect x="-4" y="-2.5" width="8" height="5" rx="1" fill="rgba(160,200,255,.7)" stroke="rgba(100,180,255,.4)" stroke-width=".4"/>
+            <rect x="-10" y="-1" width="5" height="2" rx=".3" fill="rgba(40,80,200,.6)"/>
+            <rect x="5"   y="-1" width="5" height="2" rx=".3" fill="rgba(40,80,200,.6)"/>
+            <circle cx="0" cy="0" r="1" fill="rgba(100,220,255,.9)"/>
+          </g>
+          <g transform="translate(285,210)">
+            <rect x="-4" y="-2.5" width="8" height="5" rx="1" fill="rgba(160,200,255,.65)"/>
+            <rect x="-10" y="-1" width="5" height="2" rx=".3" fill="rgba(40,80,200,.55)"/>
+            <rect x="5"   y="-1" width="5" height="2" rx=".3" fill="rgba(40,80,200,.55)"/>
+            <circle cx="0" cy="0" r="1" fill="rgba(100,220,255,.8)"/>
+          </g>
+
+          <!-- shield / Zero Debris icon -->
+          <g transform="translate(80,140)" opacity=".55">
+            <path d="M0,-20 L18,0 L14,18 L0,25 L-14,18 L-18,0 Z" fill="rgba(20,60,160,.5)" stroke="rgba(100,160,255,.4)" stroke-width=".8"/>
+            <text x="0" y="4" text-anchor="middle" font-family="'Barlow Condensed'" font-size="9" fill="rgba(160,200,255,.8)" font-weight="700">0</text>
+            <text x="0" y="14" text-anchor="middle" font-family="'Barlow Condensed'" font-size="7" fill="rgba(120,180,255,.6)" letter-spacing="1">DEBRIS</text>
+          </g>
+        </svg>
+
+        <div class="sc">
+          <div>
+            <span class="lbl">08 · Space Security · SST</span>
+            <div class="accent" style="margin-top:8px;background:linear-gradient(90deg,#ffaa44,transparent)"></div>
+            <div class="big" style="font-size:38px">SEGURIDAD<br><span style="color:#4499ff">ESPACIAL</span><br>EUROPEA</div>
+            <div class="sub">Vigilancia, defensa y sostenibilidad orbital</div>
+          </div>
+          <div style="margin-top:auto">
+            <div class="body" style="margin-bottom:8px">Europa monitorea más de 30.000 objetos en órbita. Iniciativa Zero Debris para un espacio sostenible.</div>
+            <div class="stat-row">
+              <div><div class="stat-v">30K+</div><div class="stat-l">Obj. rastreados</div></div>
+              <div><div class="stat-v" style="color:#ffaa44">900K</div><div class="stat-l">Debris &gt;1cm</div></div>
+            </div>
+            <div class="bar-row" style="margin-top:8px"><span class="bar-lbl">LEO</span><div class="bar-track"><div class="bar-fill" style="width:85%;background:linear-gradient(90deg,#ff6600,#ffaa00)"></div></div><span class="bar-val" style="color:rgba(255,160,80,.8)">Crit.</span></div>
+            <div class="bar-row"><span class="bar-lbl">MEO</span><div class="bar-track"><div class="bar-fill" style="width:48%;background:linear-gradient(90deg,#ffaa00,#ffcc44)"></div></div><span class="bar-val" style="color:rgba(255,200,100,.8)">Mod.</span></div>
+            <div class="bar-row"><span class="bar-lbl">GEO</span><div class="bar-track"><div class="bar-fill" style="width:24%;background:linear-gradient(90deg,#44aa88,#88ccaa)"></div></div><span class="bar-val" style="color:rgba(100,200,160,.8)">Bajo</span></div>
+          </div>
+        </div>
+        <div class="num-bg">08</div>
+      </div>
+
+
+      <!-- ═══════════════════════════════════════════
+           SLIDE 9 — Cierre inspirador
+      ════════════════════════════════════════════ -->
+      <div class="slide" style="background:#000510">
+        <div class="grid-ov"></div><div class="noise-ov"></div>
+        <div class="cm cm-tl"></div><div class="cm cm-tr"></div><div class="cm cm-bl"></div><div class="cm cm-br"></div>
+
+        <svg style="position:absolute;inset:0;z-index:1;width:100%;height:100%" viewBox="0 0 390 390">
+          <defs>
+            <radialGradient id="nebula9a" cx="30%" cy="40%" r="50%">
+              <stop offset="0%" stop-color="rgba(20,40,120,.35)"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+            <radialGradient id="nebula9b" cx="70%" cy="70%" r="45%">
+              <stop offset="0%" stop-color="rgba(60,10,100,.25)"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+            <radialGradient id="nebula9c" cx="55%" cy="20%" r="35%">
+              <stop offset="0%" stop-color="rgba(10,60,80,.2)"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+          </defs>
+
+          <!-- deep space layers -->
+          <rect width="390" height="390" fill="url(#nebula9a)"/>
+          <rect width="390" height="390" fill="url(#nebula9b)"/>
+          <rect width="390" height="390" fill="url(#nebula9c)"/>
+
+          <!-- abundant star field -->
+          <circle cx="12"  cy="18"  r="1"   fill="white" opacity=".95"/>
+          <circle cx="35"  cy="45"  r=".6"  fill="white" opacity=".7"/>
+          <circle cx="58"  cy="12"  r=".8"  fill="white" opacity=".85"/>
+          <circle cx="82"  cy="35"  r=".5"  fill="white" opacity=".6"/>
+          <circle cx="105" cy="8"   r=".7"  fill="white" opacity=".75"/>
+          <circle cx="128" cy="28"  r=".4"  fill="white" opacity=".55"/>
+          <circle cx="150" cy="15"  r=".9"  fill="white" opacity=".9"/>
+          <circle cx="172" cy="42"  r=".5"  fill="white" opacity=".65"/>
+          <circle cx="195" cy="8"   r=".7"  fill="white" opacity=".8"/>
+          <circle cx="215" cy="30"  r=".4"  fill="white" opacity=".55"/>
+          <circle cx="238" cy="12"  r=".8"  fill="white" opacity=".75"/>
+          <circle cx="260" cy="38"  r=".5"  fill="white" opacity=".6"/>
+          <circle cx="285" cy="6"   r=".7"  fill="white" opacity=".7"/>
+          <circle cx="305" cy="24"  r=".6"  fill="white" opacity=".65"/>
+          <circle cx="328" cy="14"  r=".4"  fill="white" opacity=".5"/>
+          <circle cx="350" cy="32"  r=".9"  fill="white" opacity=".85"/>
+          <circle cx="375" cy="10"  r=".5"  fill="white" opacity=".7"/>
+          <circle cx="388" cy="28"  r=".7"  fill="white" opacity=".6"/>
+          <circle cx="20"  cy="70"  r=".5"  fill="white" opacity=".55"/>
+          <circle cx="45"  cy="90"  r=".6"  fill="white" opacity=".6"/>
+          <circle cx="8"   cy="110" r=".7"  fill="white" opacity=".5"/>
+          <circle cx="380" cy="75"  r=".5"  fill="white" opacity=".55"/>
+          <circle cx="370" cy="100" r=".6"  fill="white" opacity=".45"/>
+          <!-- bright star -->
+          <circle cx="72"  cy="55"  r="1.8" fill="white" opacity=".95"/>
+          <line x1="72" y1="51" x2="72" y2="48" stroke="white" stroke-width=".5" opacity=".4"/>
+          <line x1="72" y1="59" x2="72" y2="62" stroke="white" stroke-width=".5" opacity=".4"/>
+          <line x1="68" y1="55" x2="65" y2="55" stroke="white" stroke-width=".5" opacity=".4"/>
+          <line x1="76" y1="55" x2="79" y2="55" stroke="white" stroke-width=".5" opacity=".4"/>
+          <!-- another bright star -->
+          <circle cx="330" cy="48"  r="1.5" fill="white" opacity=".9"/>
+          <line x1="330" y1="44" x2="330" y2="41" stroke="white" stroke-width=".4" opacity=".35"/>
+          <line x1="330" y1="52" x2="330" y2="55" stroke="white" stroke-width=".4" opacity=".35"/>
+          <line x1="326" y1="48" x2="323" y2="48" stroke="white" stroke-width=".4" opacity=".35"/>
+          <line x1="334" y1="48" x2="337" y2="48" stroke="white" stroke-width=".4" opacity=".35"/>
+
+          <!-- Astronaut silhouette -->
+          <g transform="translate(298,240)" opacity=".7">
+            <!-- helmet -->
+            <circle cx="0" cy="-45" r="20" fill="rgba(180,200,240,.65)" stroke="rgba(140,180,230,.4)" stroke-width=".8"/>
+            <!-- visor -->
+            <ellipse cx="0" cy="-45" rx="13" ry="11" fill="rgba(160,200,255,.3)" stroke="rgba(100,180,255,.3)" stroke-width=".5"/>
+            <!-- visor reflection -->
+            <ellipse cx="-3" cy="-48" rx="5" ry="4" fill="rgba(200,230,255,.15)"/>
+            <!-- torso / suit -->
+            <rect x="-14" y="-25" width="28" height="35" rx="6" fill="rgba(200,215,240,.6)" stroke="rgba(160,190,230,.35)" stroke-width=".6"/>
+            <!-- suit details: chest panel -->
+            <rect x="-8" y="-20" width="16" height="10" rx="2" fill="rgba(120,150,200,.4)" stroke="rgba(100,160,255,.25)" stroke-width=".3"/>
+            <circle cx="-5" cy="-15" r="1.5" fill="rgba(100,220,255,.6)"/>
+            <circle cx="0"  cy="-15" r="1.5" fill="rgba(100,220,255,.5)"/>
+            <circle cx="5"  cy="-15" r="1.5" fill="rgba(255,200,60,.5)"/>
+            <!-- arms -->
+            <rect x="-24" y="-22" width="12" height="26" rx="5" fill="rgba(190,210,240,.55)" stroke="rgba(160,190,230,.3)" stroke-width=".5"/>
+            <rect x="12"  y="-22" width="12" height="26" rx="5" fill="rgba(190,210,240,.55)" stroke="rgba(160,190,230,.3)" stroke-width=".5"/>
+            <!-- gloves -->
+            <ellipse cx="-18" cy="6"  rx="6" ry="4.5" fill="rgba(160,180,220,.6)"/>
+            <ellipse cx="18"  cy="6"  rx="6" ry="4.5" fill="rgba(160,180,220,.6)"/>
+            <!-- legs -->
+            <rect x="-12" y="10" width="10" height="28" rx="4" fill="rgba(190,210,240,.55)" stroke="rgba(160,190,230,.3)" stroke-width=".4"/>
+            <rect x="2"   y="10" width="10" height="28" rx="4" fill="rgba(190,210,240,.55)" stroke="rgba(160,190,230,.3)" stroke-width=".4"/>
+            <!-- boots -->
+            <rect x="-14" y="36" width="14" height="8" rx="3" fill="rgba(140,160,200,.6)"/>
+            <rect x="2"   y="36" width="14" height="8" rx="3" fill="rgba(140,160,200,.6)"/>
+            <!-- tether -->
+            <path d="M14,0 Q60,-20 80,-60" fill="none" stroke="rgba(200,220,255,.3)" stroke-width=".6" stroke-dasharray="3 2"/>
+          </g>
+
+          <!-- Earth from above (smaller, lower right) -->
+          <g transform="translate(70,320)">
+            <circle r="55" fill="rgba(10,30,100,.5)" stroke="rgba(80,140,255,.15)" stroke-width="1"/>
+            <circle r="55" fill="none" stroke="rgba(80,180,255,.06)" stroke-width="7"/>
+            <!-- continent -->
+            <ellipse cx="-5"  cy="-10" rx="16" ry="22" fill="rgba(30,100,50,.4)"/>
+            <ellipse cx="12"  cy="10"  rx="10" ry="14" fill="rgba(25,85,45,.35)"/>
+            <ellipse cx="-18" cy="20"  rx="8"  ry="10" fill="rgba(20,80,40,.3)"/>
+            <!-- clouds -->
+            <ellipse cx="10"  cy="-25" rx="18" ry="5" fill="rgba(200,220,255,.1)" transform="rotate(-20,10,-25)"/>
+            <ellipse cx="-10" cy="30"  rx="14" ry="4" fill="rgba(200,220,255,.08)" transform="rotate(15,-10,30)"/>
+          </g>
+
+          <!-- orbital arc around earth -->
+          <ellipse cx="70" cy="320" rx="80" ry="20" fill="none" stroke="rgba(100,180,255,.1)" stroke-width=".6" transform="rotate(-15,70,320)"/>
+
+          <!-- decorative constellation lines -->
+          <line x1="150" y1="80"  x2="200" y2="60"  stroke="rgba(100,160,255,.08)" stroke-width=".4"/>
+          <line x1="200" y1="60"  x2="250" y2="90"  stroke="rgba(100,160,255,.07)" stroke-width=".4"/>
+          <line x1="250" y1="90"  x2="220" y2="120" stroke="rgba(100,160,255,.06)" stroke-width=".4"/>
+          <circle cx="150" cy="80"  r="1.5" fill="rgba(100,200,255,.4)"/>
+          <circle cx="200" cy="60"  r="1.2" fill="rgba(100,200,255,.35)"/>
+          <circle cx="250" cy="90"  r="1.5" fill="rgba(100,200,255,.3)"/>
+          <circle cx="220" cy="120" r="1"   fill="rgba(100,200,255,.25)"/>
+        </svg>
+
+        <div class="sc" style="align-items:center;justify-content:center;text-align:center">
+          <div>
+            <span class="lbl" style="text-align:center">09 · El futuro es ahora</span>
+            <div style="margin:12px auto;width:48px;height:1.5px;background:linear-gradient(90deg,transparent,#4499ff,transparent)"></div>
+            <div class="big" style="font-size:44px;text-align:center;text-shadow:0 0 50px rgba(60,140,255,.3)">EL ESPACIO<br>ES<br><span style="color:#4499ff">NUESTRO</span><br>FUTURO</div>
+            <div class="sub" style="text-align:center;margin-top:10px">Sostenibilidad · Innovación · Humanidad</div>
+            <div class="body" style="text-align:center;margin-top:12px;max-width:300px;margin-left:auto;margin-right:auto">El espacio ya no es solo exploración. Es tecnología, seguridad y esperanza para las próximas generaciones.</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:14px">
+              <span class="tag">#ESA</span><span class="tag">#ArtemisII</span><span class="tag">#Copernicus</span><span class="tag">#SpaceTech</span>
+            </div>
+            <div style="margin-top:16px;font-family:'Bebas Neue';font-size:11px;letter-spacing:3px;color:rgba(100,180,255,.35)">EUROPEAN SPACE AGENCY · 2024</div>
+          </div>
+        </div>
+        <div class="num-bg">09</div>
+      </div>
+
+    </div><!-- /slides-track -->
+
+    <!-- NAV ARROWS -->
+    <div class="nav-arrow nav-prev" id="prevBtn">&#8249;</div>
+    <div class="nav-arrow nav-next" id="nextBtn">&#8250;</div>
+    <!-- COUNTER -->
+    <div class="slide-ctr" id="ctr">1 / 9</div>
+    <!-- DOTS -->
+    <div class="dot-bar" id="dotBar">
+      <div class="dot active"></div><div class="dot"></div><div class="dot"></div>
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+
+  </div><!-- /slide-container -->
+
+  <!-- IG ACTIONS -->
+  <div class="ig-actions">
+    <div class="ig-actions-l">
+      <svg class="ig-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <svg class="ig-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <svg class="ig-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </div>
+    <svg class="ig-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+  </div>
+  <div class="ig-likes">2.847 Me gusta</div>
+  <div class="ig-caption">
+    <span class="handle">esa.space.official</span>Europa mira al planeta desde el espacio 🌍🚀 La observación terrestre, los satélites Sentinel y las misiones Artemis están transformando nuestra forma de entender el planeta, prevenir desastres y explorar nuevos horizontes.
+    <br><span class="ht">#Espacio #ArtemisII #ESA #NASA #Copernicus #Satélites #ExploraciónEspacial #Tecnología #SpaceTech #Europa</span>
+  </div>
+  <div class="ig-comments">Ver los 94 comentarios</div>
+  <div class="ig-time">Hace 4 horas</div>
+  <div class="ig-comment-bar">
+    <div class="c-avatar"><svg viewBox="0 0 24 24" style="width:18px;height:18px" fill="none" stroke="#666" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>
+    <div class="c-input">Añade un comentario...</div>
+    <div class="c-post">Publicar</div>
+  </div>
+  <div class="ig-bottom-nav">
+    <svg class="bn-icon on" viewBox="0 0 24 24" fill="white"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+    <svg class="bn-icon" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <svg class="bn-icon" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+    <svg class="bn-icon" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(45deg,#4499ff,#8844ff);display:flex;align-items:center;justify-content:center;cursor:pointer">
+      <div style="width:24px;height:24px;border-radius:50%;background:#0a0a0f;border:1.5px solid #0a0a0f;display:flex;align-items:center;justify-content:center;">
+        <svg viewBox="0 0 24 24" style="width:16px;height:16px" fill="none" stroke="#fff" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /phone-frame -->
+
+<!-- PREVIEW STRIP -->
+<div class="preview-section">
+  <div class="preview-lbl">Vista previa · 9 slides</div>
+  <div class="preview-strip" id="strip"></div>
+</div>
+
+<script>
+const LABELS = [
+  "Los ojos europeos","Cambio climático","Copernicus","Satélites Sentinel",
+  "Gestión emergencias","IA & espacio","Artemis II · Luna","Seguridad espacial","El futuro es nuestro"
+];
+const COLORS = [
+  ["#000212","#001a4d"],["#010a18","#0a2060"],["#00060d","#002050"],
+  ["#010715","#001840"],["#0a0005","#300a00"],["#000a12","#001830"],
+  ["#03000c","#10003a"],["#05000e","#1a0030"],["#000510","#000a30"]
+];
+const ACCENTS = ["#4499ff","#44aaff","#3388ff","#2277ff","#ff5533","#44aaee","#c0c0ff","#ffaa44","#4499ff"];
+
+let cur = 0;
+const track = document.getElementById('track');
+const ctr   = document.getElementById('ctr');
+const dots  = document.querySelectorAll('.dot');
+const strip = document.getElementById('strip');
+
+LABELS.forEach((lbl,i)=>{
+  const th = document.createElement('div');
+  th.className='prev-thumb'+(i===0?' act':'');
+  th.innerHTML=`
+    <svg viewBox="0 0 82 82" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="tg${i}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${COLORS[i][0]}"/>
+          <stop offset="100%" stop-color="${COLORS[i][1]}"/>
+        </linearGradient>
+      </defs>
+      <rect width="82" height="82" fill="url(#tg${i})"/>
+      <rect width="82" height="82" fill="url(#tg${i})" opacity=".4"
+        style="background-image:linear-gradient(rgba(50,120,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(50,120,255,.04) 1px,transparent 1px);background-size:8px 8px"/>
+      <line x1="0" y1="0" x2="82" y2="82" stroke="rgba(100,160,255,.04)" stroke-width=".5"/>
+      <text x="6" y="18" font-family="'Bebas Neue',cursive" font-size="20" fill="${ACCENTS[i]}" opacity=".35">${String(i+1).padStart(2,'0')}</text>
+      <rect x="6" y="22" width="20" height="1.2" rx=".6" fill="${ACCENTS[i]}" opacity=".5"/>
+      <rect x="4" y="4" width="10" height="10" fill="none" stroke="rgba(100,180,255,.35)" stroke-width=".7"/>
+      <rect x="68" y="4" width="10" height="10" fill="none" stroke="rgba(100,180,255,.35)" stroke-width=".7"/>
+      <rect x="4" y="68" width="10" height="10" fill="none" stroke="rgba(100,180,255,.35)" stroke-width=".7"/>
+      <rect x="68" y="68" width="10" height="10" fill="none" stroke="rgba(100,180,255,.35)" stroke-width=".7"/>
+    </svg>
+    <div class="prev-lbl">${lbl}</div>`;
+  th.addEventListener('click',()=>goTo(i));
+  strip.appendChild(th);
+});
+
+function goTo(idx){
+  cur=Math.max(0,Math.min(8,idx));
+  track.style.transform=`translateX(-${cur*390}px)`;
+  ctr.textContent=`${cur+1} / 9`;
+  dots.forEach((d,i)=>d.classList.toggle('active',i===cur));
+  strip.querySelectorAll('.prev-thumb').forEach((t,i)=>t.classList.toggle('act',i===cur));
+}
+
+document.getElementById('prevBtn').onclick=()=>goTo(cur-1);
+document.getElementById('nextBtn').onclick=()=>goTo(cur+1);
+
+const sc=document.getElementById('sc');
+let sx=0;
+sc.addEventListener('mousedown',e=>{sx=e.clientX;});
+sc.addEventListener('mouseup',e=>{const d=sx-e.clientX;if(Math.abs(d)>40)goTo(d>0?cur+1:cur-1);});
+sc.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});
+sc.addEventListener('touchend',e=>{const d=sx-e.changedTouches[0].clientX;if(Math.abs(d)>40)goTo(d>0?cur+1:cur-1);},{passive:true});
+</script>
+</body>
+</html>
